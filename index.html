@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>معلم الرياضيات السيد ناصر - المراجعة النهائية الشاملة (الوحدات 1-7)</title>
+
+    <meta name="application-name" content="معلم الرياضيات السيد ناصر">
+    <meta name="apple-mobile-web-app-title" content="معلم الرياضيات السيد ناصر">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e3a8a">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4338ca;
+            --secondary: #0f766e;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #f0fdfa 100%);
+            --card-bg: rgba(255, 255, 255, 0.97);
+            --text-main: #0f172a;
+            --radius: 22px;
+            --shadow: 0 12px 32px -6px rgba(30, 58, 138, 0.16);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 12px 32px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* العلامة المائية */
+        .watermark-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1500; overflow: hidden;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-auto-rows: 160px;
+            transform: rotate(-22deg) scale(1.35); opacity: 0.065; user-select: none;
+        }
+        .watermark-item { display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 900; color: #1e1b4b; white-space: nowrap; }
+
+        /* قفل كلمة المرور */
+        .lock-screen {
+            position: fixed; inset: 0; z-index: 1200;
+            background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 50%, #0f766e 100%);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .lock-screen.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+        .lock-card {
+            width: 100%; max-width: 440px; background: #fff; border-radius: 28px;
+            padding: 32px 24px 26px; text-align: center; box-shadow: 0 25px 60px rgba(15, 23, 42, 0.38);
+        }
+        .lock-card.shake { animation: shake 0.45s both; }
+        .lock-icon { width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 22px; background: #eef2ff; border: 3px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2.1rem; }
+        .lock-input-group { position: relative; margin: 16px 0 10px; }
+        .lock-input { width: 100%; padding: 14px 18px 14px 46px; border-radius: 16px; border: 2px solid #cbd5e1; font-size: 1.15rem; font-weight: 800; text-align: center; outline: none; }
+        .lock-input:focus { border-color: var(--primary); }
+        .toggle-pw-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+        .lock-error { color: #dc2626; font-weight: 800; font-size: 0.9rem; display: none; margin-bottom: 10px; }
+        .lock-error.show { display: block; }
+        .unlock-btn { width: 100%; padding: 14px; border: none; border-radius: 16px; background: linear-gradient(135deg, #1e3a8a, #0f766e); color: #fff; font-size: 1.1rem; font-weight: 900; cursor: pointer; }
+
+        #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+
+        .app-container { width: 100%; max-width: 920px; display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 2; }
+
+        .header-card {
+            background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 55%, #0f766e 100%);
+            color: #fff; border-radius: var(--radius); padding: 18px 16px 20px; box-shadow: var(--shadow); text-align: center;
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .badge { background: rgba(255,255,255,0.2); padding: 6px 13px; border-radius: 50px; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(255,255,255,0.35); }
+        .sound-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 6px 13px; border-radius: 50px; cursor: pointer; font-weight: 800; font-size: 0.85rem; }
+
+        .filter-bar { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+        .filter-btn {
+            background: var(--card-bg); color: var(--text-main); border: 2px solid transparent;
+            padding: 8px 13px; border-radius: 50px; font-weight: 800; font-size: 0.83rem; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06); transition: all 0.2s;
+        }
+        .filter-btn.active { background: var(--primary); color: #fff; }
+        .filter-btn.essay-tab.active { background: var(--secondary); color: #fff; }
+
+        .stats-bar { background: var(--card-bg); border-radius: 16px; padding: 13px 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 9px; }
+        .stats-info { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.94rem; }
+        .progress-track { width: 100%; height: 11px; background: #e2e8f0; border-radius: 50px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0f766e, #4338ca); transition: width 0.35s ease; }
+
+        .quiz-card { background: var(--card-bg); border-radius: var(--radius); padding: 22px 18px; box-shadow: var(--shadow); }
+        .question-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .unit-tag { background: #e0e7ff; color: #1e3a8a; padding: 4px 12px; border-radius: 50px; font-size: 0.82rem; font-weight: 800; }
+        .question-text { font-size: 1.2rem; font-weight: 800; line-height: 1.75; margin-bottom: 18px; }
+        .math-expr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; background: #f1f5f9; color: #1e3a8a; padding: 1px 8px; border-radius: 8px; margin: 0 3px; }
+        .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; line-height: 1.05; margin: 0 4px; direction: ltr; }
+        .frac .num { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+        .frac .den { padding: 1px 5px 0; }
+
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
+        .option-btn {
+            background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 14px;
+            font-size: 1.06rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #cbd5e1; transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { background: #eef2ff; border-color: #818cf8; }
+        .option-btn.correct { background: var(--success-bg); border-color: var(--success); color: #065f46; }
+        .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; animation: shake 0.4s both; }
+
+        .feedback-box { margin-top: 16px; padding: 15px; border-radius: 16px; display: none; font-weight: 700; }
+        .feedback-box.correct { display: block; background: var(--success-bg); border: 2px solid #34d399; color: #065f46; }
+        .feedback-box.wrong { display: block; background: var(--danger-bg); border: 2px solid #f87171; color: #991b1b; }
+
+        .next-btn { margin-top: 16px; width: 100%; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #1e3a8a, #0f766e); color: #fff; font-size: 1.1rem; font-weight: 900; cursor: pointer; display: none; }
+
+        /* قسم الأسئلة المقالية */
+        .essay-panel { display: none; background: var(--card-bg); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+        .essay-item { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 12px; background: #f8fafc; }
+        .essay-q { font-weight: 800; color: #0f172a; margin-bottom: 10px; line-height: 1.7; }
+        .essay-ans { display: none; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; padding: 12px; border-radius: 12px; font-weight: 800; margin-top: 8px; }
+        .toggle-ans-btn { background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe; padding: 7px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88rem; }
+
+        /* النتيجة والشهادة */
+        .result-card { background: var(--card-bg); border-radius: var(--radius); padding: 28px 20px; box-shadow: var(--shadow); text-align: center; display: none; }
+        .result-score-circle { width: 140px; height: 140px; margin: 16px auto; border-radius: 50%; background: #eef2ff; border: 6px solid var(--primary); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .restart-btn { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; border-radius: 16px; padding: 13px 26px; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+        .cert-section { display: none; margin-top: 22px; padding-top: 20px; border-top: 2px dashed #cbd5e1; }
+        .cert-input { padding: 11px 16px; border-radius: 12px; border: 2px solid #d4af37; font-weight: 800; text-align: center; min-width: 220px; }
+        .cert-btn { padding: 11px 20px; border-radius: 12px; border: none; background: #d4af37; font-weight: 900; cursor: pointer; }
+        .cert-frame { display: none; margin: 16px auto 0; max-width: 820px; background: #fffdf7; border: 8px solid #0e2246; padding: 26px; color: #0e2246; }
+        .cert-title { font-family: 'Amiri', serif; font-size: 2.4rem; color: #9a6e08; }
+
+        @keyframes shake { 15%, 45%, 75% { transform: translateX(-7px); } 30%, 60%, 90% { transform: translateX(7px); } }
+        @media print {
+            .lock-screen, .watermark-overlay, #confetti-canvas, .header-card, .filter-bar, .stats-bar, .quiz-card, .essay-panel, .restart-btn, .cert-controls, .no-print { display: none !important; }
+            .result-card { box-shadow: none; padding: 0; }
+            .cert-frame { display: block !important; border-width: 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark-overlay" id="watermarkOverlay" aria-hidden="true"></div>
+
+    <div class="lock-screen" id="lockScreen">
+        <div class="lock-card" id="lockCard">
+            <div class="lock-icon">🔒</div>
+            <h2 style="font-weight:900;color:#1e1b4b;">التطبيق محمي بكلمة مرور</h2>
+            <p style="color:#475569;font-weight:700;font-size:0.9rem;margin-top:6px;">
+                المراجعة النهائية المدمجة (الوحدات 1، 2، 3، 4، 5، 6، 7)<br>إعداد: أ/ السيد ناصر أحمد
+            </p>
+            <div class="lock-input-group">
+                <input type="password" id="lockPasswordInput" class="lock-input" placeholder="أدخل كلمة المرور..." autocomplete="off">
+                <button type="button" id="togglePasswordBtn" class="toggle-pw-btn">👁️</button>
+            </div>
+            <div class="lock-error" id="lockError">كلمة المرور غير صحيحة!</div>
+            <button type="button" id="unlockBtn" class="unlock-btn">دخول للتطبيق 🔓</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        <header class="header-card">
+            <div class="header-top">
+                <span class="badge">👨‍🏫 أ/ السيد ناصر أحمد</span>
+                <button type="button" id="soundToggle" class="sound-btn">🔊 الصوت مفعل</button>
+            </div>
+            <h1 style="font-size:1.45rem;font-weight:900;">معلم الرياضيات السيد ناصر</h1>
+            <p style="font-size:0.9rem;opacity:0.95;">المراجعة النهائية الشاملة - رياضيات الصف السادس الابتدائي (2026م)</p>
+        </header>
+
+        <nav class="filter-bar">
+            <button class="filter-btn active" data-filter="all">الكل (158)</button>
+            <button class="filter-btn" data-filter="unit1">الوحدة 1 (14)</button>
+            <button class="filter-btn" data-filter="unit2">الوحدة 2 (14)</button>
+            <button class="filter-btn" data-filter="unit3">الوحدة 3 (40)</button>
+            <button class="filter-btn" data-filter="unit4">الوحدة 4 (30)</button>
+            <button class="filter-btn" data-filter="unit5">الوحدة 5 (20)</button>
+            <button class="filter-btn" data-filter="unit6">الوحدة 6 (20)</button>
+            <button class="filter-btn" data-filter="unit7">الوحدة 7 (20)</button>
+            <button class="filter-btn essay-tab" data-filter="essay">مقالي وتفكير عليا (30)</button>
+        </nav>
+
+        <div class="stats-bar" id="statsBar">
+            <div class="stats-info">
+                <span id="questionCounter">السؤال 1 من 158</span>
+                <span style="background:#fef3c7;color:#b45309;padding:3px 12px;border-radius:50px;">⭐ النقاط: <span id="scoreValue">0</span></span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <main class="quiz-card" id="quizCard">
+            <div class="question-meta">
+                <span class="unit-tag" id="unitTag">الوحدة الأولى</span>
+                <span style="color:#64748b;font-weight:700;font-size:0.84rem;" id="qTypeTag">اختر الإجابة الصحيحة</span>
+            </div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div class="feedback-box" id="feedbackBox"></div>
+            <button class="next-btn" id="nextBtn">السؤال التالي ⬅️</button>
+        </main>
+
+        <section class="essay-panel" id="essayPanel">
+            <h2 style="font-weight:900;color:#0f766e;margin-bottom:14px;">📝 الأسئلة المقالية ومسائل التفكير العليا (الوحدتان 3 و 4)</h2>
+            <div id="essayList"></div>
+        </section>
+
+        <section class="result-card" id="resultCard">
+            <div style="font-size:3.5rem;" id="resultEmoji">🏆</div>
+            <h2 style="font-weight:900;color:#1e3a8a;">انتهت المراجعة بنجاح!</h2>
+            <div class="result-score-circle">
+                <span style="font-size:1.9rem;font-weight:900;color:#1e3a8a;" id="resultPercent">100%</span>
+                <span style="font-size:0.9rem;font-weight:800;color:#64748b;" id="resultFraction">0 / 0</span>
+            </div>
+            <p style="font-weight:800;margin-bottom:14px;" id="resultMsg"></p>
+            <button class="restart-btn no-print" id="restartBtn">🔄 إعادة المحاولة</button>
+
+            <div class="cert-section" id="certSection">
+                <div class="cert-controls no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                    <input type="text" id="studentNameInput" class="cert-input" placeholder="اكتب اسم الطالب المتفوق...">
+                    <button type="button" id="showCertBtn" class="cert-btn">✨ عرض الشهادة</button>
+                    <button type="button" onclick="window.print()" class="cert-btn" style="background:#1e3a8a;color:#fde68a;">🖨️ طباعة</button>
+                </div>
+                <div class="cert-frame" id="certFrame">
+                    <h2 class="cert-title">شهادة تقدير وتميز</h2>
+                    <p style="font-weight:800;margin-top:8px;">يمنح معلم الرياضيات هذه الشهادة للطالب المتفوق /</p>
+                    <div style="font-family:'Amiri',serif;font-size:2rem;border-bottom:2px dotted #b4860b;width:75%;margin:10px auto;padding-bottom:4px;" id="certStudentName">الطالب المتفوق</div>
+                    <p style="font-weight:800;">تقديراً لحصوله على <span id="certPercent" style="color:#9a6e08;">100%</span> في المراجعة النهائية لمادة الرياضيات - الصف السادس الابتدائي</p>
+                    <div style="margin-top:20px;font-weight:900;">إعداد: أ/ السيد ناصر أحمد - معلم الرياضيات</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const REQUIRED_PASSWORD = 'سيد';
+        let soundEnabled = true, audioCtx = null;
+
+        const wm = document.getElementById('watermarkOverlay');
+        for (let i = 0; i < 48; i++) {
+            const d = document.createElement('div');
+            d.className = 'watermark-item';
+            d.textContent = 'السيد ناصر أحمد - معلم الرياضيات';
+            wm.appendChild(d);
+        }
+
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+        function playTone(freqs, type, dur) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                freqs.forEach((f, i) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = type; o.frequency.value = f;
+                    g.gain.setValueAtTime(0.13, ctx.currentTime + i * 0.07);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + dur);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(ctx.currentTime + i * 0.07); o.stop(ctx.currentTime + i * 0.07 + dur + 0.02);
+                });
+            } catch (e) {}
+        }
+        document.getElementById('soundToggle').addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            this.textContent = soundEnabled ? '🔊 الصوت مفعل' : '🔇 الصوت مكتوم';
+        });
+
+        const lockScreen = document.getElementById('lockScreen'), lockInput = document.getElementById('lockPasswordInput');
+        document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+            lockInput.type = lockInput.type === 'password' ? 'text' : 'password';
+        });
+        function unlock() {
+            if (lockInput.value.trim() === REQUIRED_PASSWORD) {
+                playTone([523, 659, 784, 1046], 'triangle', 0.28);
+                lockScreen.classList.add('unlocked');
+                setTimeout(() => lockScreen.style.display = 'none', 420);
+            } else {
+                document.getElementById('lockError').classList.add('show');
+                document.getElementById('lockCard').classList.remove('shake');
+                void document.getElementById('lockCard').offsetWidth;
+                document.getElementById('lockCard').classList.add('shake');
+                playTone([155, 195], 'sawtooth', 0.35);
+            }
+        }
+        document.getElementById('unlockBtn').addEventListener('click', unlock);
+        lockInput.addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+        const f = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+
+        // أسئلة الوحدتين 3 و 4 (اختيار من متعدد + أكمل) من الملف المرفق
+        const UNIT_3_4_MCQ = [
+            // الوحدة 3 - اختيار (1-25)
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '1. التعبير الرياضي الذي يمثل «عدد ما مضافاً إليه 7» هو:', options: ['x − 7', 'x + 7', '7x', 'x ÷ 7'], correct: 1, exp: 'x + 7.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '2. في المقدار الجبري <span class="math-expr">5x + 3y + 9</span> الحد الثابت هو:', options: ['5', '3', '9', 'x'], correct: 2, exp: 'الحد الثابت هو 9.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '3. معامل الحد الجبري <span class="math-expr">7m</span> هو:', options: ['m', '7', '1', '0'], correct: 1, exp: 'المعامل هو 7.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '4. أي مما يلي يُعد تعبيراً عددياً وليس مقداراً جبرياً؟', options: ['4x + 2', '3(5 + 2) − 4', 'y ÷ 6', 'x + b'], correct: 1, exp: '3(5 + 2) − 4 لا يحتوي على متغيرات.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '5. عدد حدود المقدار <span class="math-expr">4a + 2b + 7c + 1</span> يساوي:', options: ['3 حدود', '4 حدود', '5 حدود', 'حدان'], correct: 1, exp: '4 حدود.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '6. الحدان المتشابهان في <span class="math-expr">3x + 5 + 8x − 2y</span> هما:', options: ['3x و 2y', '3x و 8x', '5 و 2y', '8x و 2y'], correct: 1, exp: '3x و 8x.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '7. قيمة القوة <span class="math-expr">3⁴</span> تساوي:', options: ['12', '64', '81', '7'], correct: 2, exp: '3 × 3 × 3 × 3 = 81.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '8. في <span class="math-expr">12 − 2 × (3 + 1)²</span> ننفذ أولاً:', options: ['الطرح', 'الضرب', 'الجمع داخل الأقواس', 'الأس'], correct: 2, exp: 'الأقواس أولاً.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '9. قيمة <span class="math-expr">2³ + 4 × 5</span> هي:', options: ['60', '28', '40', '23'], correct: 1, exp: '8 + 20 = 28.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '10. التعبير اللفظي لـ <span class="math-expr">2x − 5</span>:', options: ['ضعف عدد مطروحاً منه 5', '5 مطروحاً منها ضعف عدد', 'نصف عدد − 5', '(x+5)×2'], correct: 0, exp: 'ضعف عدد مطروحاً منه 5.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '11. قيمة <span class="math-expr">4x + 3</span> عندما <span class="math-expr">x = 2</span>:', options: ['9', '11', '20', '14'], correct: 1, exp: '4(2) + 3 = 11.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '12. يكافئ <span class="math-expr">3(x + 4)</span>:', options: ['3x + 4', '3x + 12', 'x + 12', '3x + 7'], correct: 1, exp: '3x + 12.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '13. الصيغة الأسية لـ <span class="math-expr">5×5×5×5</span>:', options: ['4⁵', '5³', '5⁴', '5×4'], correct: 2, exp: '5⁴.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '14. معامل الحد الجبري <span class="math-expr">x</span> يساوي:', options: ['0', '2', '1', 'x'], correct: 2, exp: '1.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '15. ثلث العدد n مضافاً إليه 6:', options: ['(n+6)÷3', 'n÷3 + 6', '3n + 6', '3 + 6n'], correct: 1, exp: 'n÷3 + 6.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '16. قيمة <span class="math-expr">y² − 4</span> عندما <span class="math-expr">y = 5</span>:', options: ['6', '21', '16', '10'], correct: 1, exp: '25 − 4 = 21.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '17. ناتج <span class="math-expr">18 ÷ 3 × 2 + 1</span>:', options: ['4', '10', '13', '7'], correct: 2, exp: '6 × 2 + 1 = 13.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '18. ثمن 6 أقلام سعر الواحد x مع خصم 3:', options: ['6x + 3', '6(x − 3)', '6x − 3', '3 − 6x'], correct: 2, exp: '6x − 3.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '19. قيمة <span class="math-expr">7⁰</span> تساوي:', options: ['0', '7', '1', '49'], correct: 2, exp: 'أي عدد غير صفري أس صفر = 1.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '20. <span class="math-expr">2(x+3)</span> و <span class="math-expr">2x+6</span>:', options: ['غير متكافئين', 'متكافئان لجميع قيم x', 'عند x=0 فقط', 'عند x=1 فقط'], correct: 1, exp: 'متكافئان لجميع قيم x.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '21. إذا كان a=10, b=2 فإن <span class="math-expr">a÷b + b³</span>:', options: ['11', '13', '16', '9'], correct: 1, exp: '5 + 8 = 13.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '22. ع.م.أ لمعاملي <span class="math-expr">12x + 18</span>:', options: ['2', '3', '6', '12'], correct: 2, exp: '6.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '23. تبسيط <span class="math-expr">5x + 2 + 3x + 7</span>:', options: ['8x + 9', '15x + 9', '8x + 5', '8x + 10'], correct: 0, exp: '8x + 9.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '24. العدد k مطروحاً من 15:', options: ['k − 15', '15 − k', '15 + k', 'k + 15'], correct: 1, exp: '15 − k.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'اختر الإجابة الصحيحة', q: '25. حد مشابه لـ <span class="math-expr">9m</span>:', options: ['m²', '9n', '−3m', '9'], correct: 2, exp: '−3m.' },
+
+            // الوحدة 3 - أكمل (26-40)
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '26. الثابت في <span class="math-expr">8x + 4y + 5</span> هو:', options: ['8', '4', '5', '17'], correct: 2, exp: '5.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '27. قيمة <span class="math-expr">4² + 2 × 3</span>:', options: ['16', '22', '54', '24'], correct: 1, exp: '16 + 6 = 22.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '28. ثلاثة أمثال عدد مطروحاً منه 9:', options: ['3x − 9', '9 − 3x', '3(x − 9)', 'x − 9'], correct: 0, exp: '3x − 9.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '29. الأساس والأس في <span class="math-expr">6³</span>:', options: ['6 و 3', '3 و 6', '18 و 1', '6 و 1'], correct: 0, exp: 'الأساس 6 والأس 3.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '30. قيمة <span class="math-expr">2m − 2</span> عندما m = 3:', options: ['4', '6', '8', '2'], correct: 0, exp: '4.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '31. عدد حدود <span class="math-expr">7 + 3a + 5a + b</span>:', options: ['3', '4', '5', '2'], correct: 1, exp: '4 حدود.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '32. <span class="math-expr">4(2x + 5)</span> =', options: ['8x + 5', '8x + 20', '6x + 9', '8x + 9'], correct: 1, exp: '8x + 20.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '33. قيمة <span class="math-expr">1⁹</span> و <span class="math-expr">10³</span>:', options: ['1 و 1000', '9 و 30', '1 و 30', '9 و 1000'], correct: 0, exp: '1 و 1000.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '34. محيط مربع <span class="math-expr">4s</span> عندما s = 7:', options: ['11 سم', '28 سم', '49 سم', '14 سم'], correct: 1, exp: '28 سم.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '35. <span class="math-expr">5(a + 2)</span> يكافئ 5a + .....', options: ['2', '7', '10', '25'], correct: 2, exp: '10.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '36. <span class="math-expr">24 ÷ (8 − 4) × 2</span> =', options: ['3', '12', '6', '48'], correct: 1, exp: '6 × 2 = 12.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '37. جمع المتشابهين في <span class="math-expr">6k + 3 + k + 8</span>:', options: ['7k + 11', '6k + 11', '7k + 5', '8k + 11'], correct: 0, exp: '7k + 11.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '38. تبسيط <span class="math-expr">9y − 4y + 6</span>:', options: ['5y + 6', '13y + 6', '5y − 6', '5y'], correct: 0, exp: '5y + 6.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '39. 2×2×2×2×2 في الصورة الأسية:', options: ['2⁵', '5²', '10', '32'], correct: 0, exp: '2⁵.' },
+            { unit: 'unit3', unitLabel: 'الوحدة الثالثة', type: 'أكمل ما يأتي', q: '40. عمر سارة x بعد 5 سنوات:', options: ['x − 5', '5x', 'x + 5', 'x ÷ 5'], correct: 2, exp: 'x + 5.' },
+
+            // الوحدة 4 - اختيار (56-75)
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '56. حل المعادلة <span class="math-expr">x + 7 = 15</span>:', options: ['22', '8', '7', '105'], correct: 1, exp: 'x = 8.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '57. إذا كان <span class="math-expr">4y = 28</span> فإن y:', options: ['6', '7', '24', '32'], correct: 1, exp: 'y = 7.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '58. ينتمي لحل <span class="math-expr">x < 6</span>:', options: ['8', '6', '5', '10'], correct: 2, exp: '5.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '59. حل <span class="math-expr">m − 9 = 12</span>:', options: ['3', '21', '108', '9'], correct: 1, exp: 'm = 21.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '60. <span class="math-expr">x ≥ 4</span> تعني:', options: ['أكبر من 4 فقط', 'أصغر من 4', 'أكبر من أو يساوي 4', 'أصغر من أو يساوي 4'], correct: 2, exp: 'أكبر من أو يساوي 4.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '61. العملية العكسية لـ <span class="math-expr">a ÷ 5 = 9</span>:', options: ['الجمع', 'الطرح', 'الضرب', 'القسمة'], correct: 2, exp: 'الضرب.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '62. عدد حلول <span class="math-expr">x > 3</span> في الأعداد الصحيحة:', options: ['حل واحد', 'حلان', '3 حلول', 'عدد لا نهائي'], correct: 3, exp: 'عدد لا نهائي.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '63. قيمة k في <span class="math-expr">3k = 0</span>:', options: ['3', '1', '0', '−3'], correct: 2, exp: '0.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '64. ألا يقل عمر المتسابق عن 12:', options: ['x < 12', 'x ≤ 12', 'x > 12', 'x ≥ 12'], correct: 3, exp: 'x ≥ 12.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '65. إذا كان <span class="math-expr">x ÷ 4 = 8</span> فإن x:', options: ['2', '12', '32', '4'], correct: 2, exp: '32.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '66. لا يحقق <span class="math-expr">m ≥ −2</span>:', options: ['−5', '−3', '−2', '0'], correct: 0, exp: '−5.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '67. 3 كتل x تساوي 15 كجم:', options: ['x + 3 = 15', 'x ÷ 3 = 15', 'x − 3 = 15', '3x = 15'], correct: 3, exp: '3x = 15.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '68. في <span class="math-expr">14 − x = 6</span> قيمة x:', options: ['20', '8', '6', '2'], correct: 1, exp: '8.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '69. إذا كان <span class="math-expr">n < 0</span> فـ n:', options: ['موجب', 'سالب', 'صفر', 'صحيح موجب'], correct: 1, exp: 'سالب.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '70. أقصى حمولة 400 كجم:', options: ['w > 400', 'w < 400', 'w ≤ 400', 'w ≥ 400'], correct: 2, exp: 'w ≤ 400.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '71. تمثيل <span class="math-expr">x > 5</span> على خط الأعداد:', options: ['مغلقة يميناً', 'مفتوحة يميناً', 'مغلقة يساراً', 'مفتوحة يساراً'], correct: 1, exp: 'دائرة مفتوحة وسهم يميناً.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '72. <span class="math-expr">x + 2.5 = 6</span> فإن x:', options: ['8.5', '3.5', '2.5', '4'], correct: 1, exp: '3.5.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '73. يحقق <span class="math-expr">2x + 1 = 11</span>:', options: ['4', '5', '6', '10'], correct: 1, exp: '5.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '74. أصغر عدد صحيح يحقق <span class="math-expr">x > −3</span>:', options: ['−4', '−3', '−2', '0'], correct: 2, exp: '−2.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'اختر الإجابة الصحيحة', q: '75. أكبر عدد صحيح يحقق <span class="math-expr">x ≤ 7</span>:', options: ['6', '7', '8', '0'], correct: 1, exp: '7.' },
+
+            // الوحدة 4 - أكمل (76-85)
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '76. حل <span class="math-expr">x + 13 = 20</span>:', options: ['x = 7', 'x = 33', 'x = 13', 'x = 3'], correct: 0, exp: 'x = 7.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '77. حل <span class="math-expr">6y = 42</span>:', options: ['y = 6', 'y = 7', 'y = 36', 'y = 8'], correct: 1, exp: 'y = 7.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '78. في <span class="math-expr">m ÷ 7 = 4</span> قيمة m:', options: ['11', '28', '3', '21'], correct: 1, exp: 'm = 28.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '79. عدد أقل من أو يساوي 10:', options: ['x < 10', 'x ≤ 10', 'x > 10', 'x ≥ 10'], correct: 1, exp: 'x ≤ 10.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '80. دائرة <span class="math-expr">x ≥ 3</span> تكون:', options: ['مفتوحة', 'مغلقة', 'فارغة', 'مزدوجة'], correct: 1, exp: 'مغلقة.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '81. <span class="math-expr">a − 8 = 11</span> فإن a:', options: ['3', '19', '88', '18'], correct: 1, exp: 'a = 19.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '82. المعادلة تحتوي على (=) والمتباينة على:', options: ['علامة تباين', 'علامة ضرب', 'أقواس', 'كسور'], correct: 0, exp: 'علامة تباين.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '83. ثلاثة أعداد صحيحة تحقق <span class="math-expr">x < 2</span>:', options: ['1, 0, −1', '2, 3, 4', '3, 5, 7', '2, 1, 0'], correct: 0, exp: 'مثل 1, 0, −1.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '84. إذا كان <span class="math-expr">x = 7</span> فإن 2x =', options: ['9', '14', '72', '5'], correct: 1, exp: '14.' },
+            { unit: 'unit4', unitLabel: 'الوحدة الرابعة', type: 'أكمل ما يأتي', q: '85. عدد مضروب في 4 يساوي 36:', options: ['4x = 36', 'x + 4 = 36', 'x ÷ 4 = 36', '36x = 4'], correct: 0, exp: '4x = 36.' }
+        ];
+
+        // الأسئلة المقالية (41–55 و 86–100) من الملف المرفق
+        const ESSAY_QUESTIONS = [
+            { id: 41, q: 'أوجد قيمة المقدار الجبري 3(x² + 2) − 5 عندما x = 3.', ans: '3(9 + 2) − 5 = 33 − 5 = 28.' },
+            { id: 42, q: 'احسب قيمة 40 − 2 × [3² + (10 ÷ 5)].', ans: '40 − 2 × [9 + 2] = 40 − 22 = 18.' },
+            { id: 43, q: 'حلل المقدار 16x + 24 بإخراج ع.م.أ.', ans: '8(2x + 3).' },
+            { id: 44, q: 'هل المقداران 6(x + 1) و 2(x + 3) + 4x متكافئان؟', ans: 'نعم، كلاهما يساوي 6x + 6 (وعند x = 2 يساوي 18).' },
+            { id: 45, q: 'اشترى أحمد 4 كراسات بسعر k وعلبة ألوان بـ 25. اكتب المقدار واحسب التكلفة إذا k = 12.', ans: '4k + 25 — التكلفة = 4(12) + 25 = 73 جنيهاً.' },
+            { id: 46, q: 'مستطيل طوله (3x + 2) وعرضه x. اكتب المحيط واحسبه عند x = 5.', ans: 'المحيط = 8x + 4 — عند x = 5 يساوي 44 سم.' },
+            { id: 47, q: 'اكتشف خطأ كريم في 10 − 3 × 2 + 4 = 18 واحسب الصحيح.', ans: 'بدأ بالطرح قبل الضرب؛ الصحيح: 10 − 6 + 4 = 8.' },
+            { id: 48, q: 'اكتب مقدارين مكافئين لـ 12m + 18.', ans: '6(2m + 3) و 3(4m + 6).' },
+            { id: 49, q: 'أوجد قيمة (5² − 4²) ÷ 3 + 2³.', ans: '(25 − 16) ÷ 3 + 8 = 3 + 8 = 11.' },
+            { id: 50, q: 'حدد عدد الحدود والحد الثابت في: 5x+3x+7 ، 9a+2b+4 ، y+6+3y+2.', ans: 'الأول: 3 حدود، ثابت 7 | الثاني: 3 حدود، ثابت 4 | الثالث: 4 حدود، ثابت 8.' },
+            { id: 51, q: 'عبر لفظياً عن 5(n − 2) بطريقتين.', ans: '5 أمثال (عدد مطروحاً منه 2) / حاصل ضرب 5 في الفرق بين n و 2.' },
+            { id: 52, q: 'تكلفة تأجير دراجة 20h + 10. احسبها لـ 4 ساعات.', ans: '20(4) + 10 = 90 جنيهاً.' },
+            { id: 53, q: 'قارن بين 2⁵ و 5².', ans: '2⁵ = 32 > 5² = 25.' },
+            { id: 54, q: 'ضع أقواساً في 6 + 4 × 3 − 2 لتصبح 28 ثم 10.', ans: '(6 + 4) × 3 − 2 = 28 ، و 6 + 4 × (3 − 2) = 10.' },
+            { id: 55, q: 'بسط 7x + 5 + 2x − 3 − 4x ثم عوض عن x = 4.', ans: '5x + 2 — عند x = 4 يساوي 22.' },
+            { id: 86, q: 'حل: x+19=34 ، k÷6=8 ، 9m=81 ، a−14=26.', ans: 'x = 15 ، k = 48 ، m = 9 ، a = 40.' },
+            { id: 87, q: 'مع مريم مبلغ، أضاف والدها 45 فأصبح 120.', ans: 'x + 45 = 120 ← x = 75 جنيهاً.' },
+            { id: 88, q: 'وزع معلم أقلاماً على 8 طلاب فحصل كل منهم على 5.', ans: 'x ÷ 8 = 5 ← x = 40 قلماً.' },
+            { id: 89, q: 'اكتب المتباينات: أقل من 15 ، 150 على الأقل ، لا يزيد عن 50.', ans: 't < 15 ، h ≥ 150 ، p ≤ 50.' },
+            { id: 90, q: 'أي القيم {3, 5, 7, 20} تحقق x ≥ 3؟', ans: 'جميعها (3, 5, 7, 20).' },
+            { id: 91, q: 'إذا كان حل x+6=14 يساوي حل 2y=16 فهل x = y؟', ans: 'نعم، x = 8 و y = 8.' },
+            { id: 92, q: 'هل x > 4 و x ≥ 5 لهما نفس الحلول في الأعداد النسبية؟', ans: 'لا، لأن 4.5 تحقق الأولى ولا تحقق الثانية.' },
+            { id: 93, q: 'حل x + 1/4 = 3/4.', ans: 'x = 2/4 = 1/2.' },
+            { id: 94, q: '6 قصص بـ 90 جنيهاً.', ans: '6x = 90 ← x = 15 جنيهاً.' },
+            { id: 95, q: 'معادلة جمع ومعادلة ضرب حلهما x = 10.', ans: 'x + 5 = 15 و 3x = 30.' },
+            { id: 96, q: 'الفرق بين تمثيل x < 4 و x ≤ 4.', ans: 'دائرة مفتوحة عند 4 للأولى ومغلقة عند 4 للثانية.' },
+            { id: 97, q: 'محيط مثلث متساوي الأضلاع 27 سم.', ans: '3s = 27 ← s = 9 سم.' },
+            { id: 98, q: 'حل 3x = 24 وهل يحقق x > 6؟', ans: 'x = 8، نعم يحقق x > 6.' },
+            { id: 99, q: '3 أمثلة تحقق m ≥ −1 ومثال لا يحققها.', ans: 'تحقق: −1, 0, 5 — لا تحقق: −2.' },
+            { id: 100, q: 'مع زياد m أنفق 35 فتبقى أكثر من 65. هل يصلح 100؟', ans: 'm − 35 > 65 — لا يصلح 100 لأن 100 − 35 = 65 وليس أكبر من 65.' }
+        ];
+
+        // استدعاء الأسئلة السابقة (1، 2، 5، 6، 7) بشكل مدمج
+        const UNIT_1_2 = [
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: 'العدد الأولي الزوجي الوحيد هو:', options: ['0', '1', '2', '4'], correct: 2, exp: '2.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: '(ع.م.أ) للعددين 7 و 11:', options: ['1', '7', '11', '77'], correct: 0, exp: '1.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: '(م.م.أ) للعددين 6 و 12:', options: ['2', '6', '12', '72'], correct: 2, exp: '12.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: '5 × (3 + 4) =', options: ['19', '23', '35', '60'], correct: 2, exp: '35.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: `م.م.أ لمقامي ${f(3,8)} و ${f(1,6)}:`, options: ['12', '16', '24', '48'], correct: 2, exp: '24.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: 'ع.م.أ لعددين أوليين فيما بينهما:', options: ['0', '1', 'حاصل ضربهما', 'مجموعهما'], correct: 1, exp: '1.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: 'العدد الذي عوامله 2×2×5:', options: ['9', '10', '15', '20'], correct: 3, exp: '20.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: `${f(1,3)} + ${f(1,2)} =`, options: [f(2,5), f(1,6), f(5,6), f(2,6)], correct: 2, exp: f(5,6) },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: 'عدد أولي:', options: ['9', '15', '17', '21'], correct: 2, exp: '17.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'اختر الإجابة الصحيحة', q: 'تقاطع مخطط فن يمثل:', options: ['ع.م.أ', 'م.م.أ', 'الضرب', 'المجموع'], correct: 0, exp: 'ع.م.أ.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'أكمل', q: 'أصغر عدد أولي فردي:', options: ['1', '2', '3', '5'], correct: 2, exp: '3.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'أكمل', q: 'ع.م.أ=4 وم.م.أ=24 وأحدهما 8 فالآخر:', options: ['6', '12', '16', '32'], correct: 1, exp: '12.' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'أكمل', q: 'توزيع 18 + 27:', options: ['9×(2+3)', '3×(6+8)', '9×(3+4)', '6×(3+4)'], correct: 0, exp: '9×(2+3).' },
+            { unit: 'unit1', unitLabel: 'الوحدة الأولى', type: 'أكمل', q: `${f(7,10)} − ${f(1,5)} =`, options: [f(6,5), f(1,2), f(3,5), f(2,5)], correct: 1, exp: f(1,2) },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'سحب 500 جنيه:', options: ['-500', '500', '0', '1000'], correct: 0, exp: '-500.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'معكوس -9:', options: ['-9', '0', '9', '18'], correct: 2, exp: '9.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'أكبر عدد صحيح سالب:', options: ['-100', '-10', '-2', '-1'], correct: 3, exp: '-1.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: '|15| =', options: ['-15', '0', '15', '30'], correct: 2, exp: '15.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'الصفر ينتمي إلى:', options: ['العد', 'السالبة', 'الطبيعية والصحيحة والنسبية'], correct: 2, exp: 'الطبيعية والصحيحة والنسبية.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'ليس موجباً ولا سالباً:', options: ['1', '-1', '0', '10'], correct: 2, exp: '0.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'ليس من أعداد العد:', options: ['1', '5', '100', '0'], correct: 3, exp: '0.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: '-2.7 يقع بين:', options: ['2, 3', '-2, -3', '-1, -2', '0, -1'], correct: 1, exp: '-2 و -3.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: '|x| = 4 فإن x:', options: ['4 فقط', '-4 فقط', '4 أو -4', '0'], correct: 2, exp: '4 أو -4.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'اختر الإجابة الصحيحة', q: 'الأصغر:', options: ['|-5|', '3', '0', '-6'], correct: 3, exp: '-6.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'أكمل', q: 'معكوس الصفر:', options: ['0', '1', '-1', 'لا يوجد'], correct: 0, exp: '0.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'أكمل', q: 'عمق 80 م:', options: ['80', '-80', '0', '40'], correct: 1, exp: '-80.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'أكمل', q: 'السابق لـ -5:', options: ['-4', '-6', '4', '6'], correct: 1, exp: '-6.' },
+            { unit: 'unit2', unitLabel: 'الوحدة الثانية', type: 'أكمل', q: '|-7| + |3| =', options: ['-4', '4', '10', '-10'], correct: 2, exp: '10.' }
+        ];
+
+        const UNIT_5_6_7 = [
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'المتغير التابع في y = 3x + 2:', options: ['x', 'y', '3', '2'], correct: 1, exp: 'y.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'ثمن القلم 5، المعادلة:', options: ['y=x+5', 'y=5x', 'x=5y', 'y=x÷5'], correct: 1, exp: 'y=5x.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'المتغير المستقل في الوقود والمسافة:', options: ['الوقود', 'السيارة', 'المسافة', 'الرياح'], correct: 2, exp: 'المسافة.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'y=x-4 و x=10 فإن y:', options: ['14', '6', '40', '2.5'], correct: 1, exp: '6.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'اضرب في 4 ثم اجمع 3:', options: ['3x+4', '4x+3', '4(x+3)', '7x'], correct: 1, exp: '4x+3.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'y=0.5x و x=8 فإن y:', options: ['16', '4', '8.5', '2'], correct: 1, exp: '4.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'المتغير التابع في الدرجات:', options: ['عدد الإجابات', 'الدرجات', 'الوقت', 'الطلاب'], correct: 1, exp: 'الدرجات.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'يحقق y=2x+1:', options: ['(2,4)', '(3,7)', '(1,2)', '(4,8)'], correct: 1, exp: '(3,7).' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'عمر الأب y يزيد 25 عن x:', options: ['y=25x', 'y=x+25', 'y=x-25', 'x=y+25'], correct: 1, exp: 'y=x+25.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'y=6x و y=42 فإن x:', options: ['6', '7', '36', '48'], correct: 1, exp: '7.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'المحور الأفقي يمثل:', options: ['التابع', 'المستقل', 'الثابت', 'الأصل'], correct: 1, exp: 'المستقل.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: '5→15 و 8→24:', options: ['x+10', '3x', '2x+5', 'x÷3'], correct: 1, exp: '3x.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'المستقل في P=4s:', options: ['P', 's', '4', '4s'], correct: 1, exp: 's.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'نقطة على y=x+2:', options: ['(0,2)', '(2,0)', '(1,4)', '(3,3)'], correct: 0, exp: '(0,2).' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'y=¼x و x=20 فإن y:', options: ['4', '5', '10', '80'], correct: 1, exp: '5.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'التابع في الثمن الكلي:', options: ['العدد', '15', 'الثمن الكلي', 'لا يوجد'], correct: 2, exp: 'الثمن الكلي.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'اقسم 12 على 2 ثم اطرح 1:', options: ['5', '6', '7', '23'], correct: 0, exp: '5.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'ضعف x ناقص 5:', options: ['5-2x', '2x-5', '2(x-5)', 'x-10'], correct: 1, exp: '2x-5.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: '(4,y) في y=3x-2:', options: ['6', '10', '12', '14'], correct: 1, exp: '10.' },
+            { unit: 'unit5', unitLabel: 'الوحدة الخامسة', type: 'اختر', q: 'الزمن مستقل في:', options: ['المسافة', 'الكتب', 'السعر', 'اللون'], correct: 0, exp: 'المسافة.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'سؤال إحصائي:', options: ['عمرك؟', 'أيام الأسبوع؟', 'أعمار الفصل؟', 'عاصمة مصر؟'], correct: 2, exp: 'أعمار الفصل.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'اللون المفضل بيانات:', options: ['عددية', 'وصفية', 'رقمية', 'ثابتة'], correct: 1, exp: 'وصفية.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'أعمدة متلاصقة لفترات:', options: ['النقاط', 'المدرج التكراري', 'الصندوق', 'الأعمدة'], correct: 1, exp: 'المدرج التكراري.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'ميزة التمثيل بالنقاط:', options: ['كل قيمة بدقة', 'فترات', 'ربيعان', 'لا يصلح'], correct: 0, exp: 'كل قيمة بدقة.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'ليس من القيم الخمس:', options: ['الأدنى', 'الوسيط', 'الوسط الحسابي', 'الربع 3'], correct: 2, exp: 'الوسط الحسابي.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'وسيط 3,5,7,9,11:', options: ['5', '7', '9', '35'], correct: 1, exp: '7.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'Q1 لـ 2,4,6,8,10,12,14:', options: ['2', '4', '8', '12'], correct: 1, exp: '4.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'Q3 لـ 2,4,6,8,10,12,14:', options: ['4', '8', '10', '12'], correct: 3, exp: '12.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'يبرز الحدود والأرباع:', options: ['المدرج', 'الصندوق', 'الأعمدة', 'الخط'], correct: 1, exp: 'الصندوق.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'فترات المدرج:', options: ['متساوية غير متداخلة', 'متداخلة', 'عشوائية', 'وصفية'], correct: 0, exp: 'متساوية غير متداخلة.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'غير إحصائي:', options: ['المذاكرة', 'الإخوة', 'سم في المتر؟', 'الأطوال'], correct: 2, exp: 'سم في المتر.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'وسيط 4,6,8,10,12,14:', options: ['8', '9', '10', '18'], correct: 1, exp: '9.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'طول الصندوق:', options: ['المدى', 'المدى الربيعي', 'الوسط', 'المنوال'], correct: 1, exp: 'المدى الربيعي.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'الطول والوزن:', options: ['وصفية', 'عددية', 'ثابتة', 'غير إحصائية'], correct: 1, exp: 'عددية.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'بعد 0-9 و 10-19:', options: ['19-29', '20-29', '20-30', '21-30'], correct: 1, exp: '20-29.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'داخل الصندوق:', options: ['25%', '50%', '75%', '100%'], correct: 1, exp: '50%.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: '100 طالب في فئات:', options: ['المدرج التكراري', 'النقاط', 'العلامات', 'الدائري'], correct: 0, exp: 'المدرج التكراري.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'الخط داخل الصندوق:', options: ['الأدنى', 'Q1', 'الوسيط', 'الأقصى'], correct: 2, exp: 'الوسيط.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'أقل من Q1:', options: ['25%', '50%', '75%', '100%'], correct: 0, exp: '25%.' },
+            { unit: 'unit6', unitLabel: 'الوحدة السادسة', type: 'اختر', q: 'مقارنة مجموعتين:', options: ['خط أعداد واحد', 'خطان', 'الوسط', 'المنوال'], correct: 0, exp: 'خط أعداد واحد.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'وسط 4,6,8,10,12:', options: ['6', '8', '10', '40'], correct: 1, exp: '8.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'منوال 5,7,5,9,5,7,8:', options: ['5', '7', '8', '9'], correct: 0, exp: '5.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'مدى 15,22,8,30,12:', options: ['15', '22', '30', '38'], correct: 1, exp: '22.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'متطرفة 12,14,13,15,11,60:', options: ['11', '14', '15', '60'], correct: 3, exp: '60.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'وسط 4 أعداد = 10، المجموع:', options: ['2.5', '14', '40', '4'], correct: 2, exp: '40.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'من مقاييس الانتشار:', options: ['الوسط', 'الوسيط', 'المنوال', 'المدى'], correct: 3, exp: 'المدى.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'الأكثر تأثراً بالتطرف:', options: ['الوسط الحسابي', 'الوسيط', 'المنوال', 'Q1'], correct: 0, exp: 'الوسط الحسابي.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'توازن 3,5,7,9:', options: ['5', '6', '7', '24'], correct: 1, exp: '6.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'الوسط يعني:', options: ['المدى', 'التكرار', 'القسمة بالتساوي', 'الأوسط'], correct: 2, exp: 'القسمة بالتساوي.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'إضافة 50 تزيد الوسط:', options: ['يزداد', 'ينقص', 'ثابت', 'صفر'], correct: 0, exp: 'يزداد.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'منوال 1,2,3,4,5:', options: ['3', '15', '0', 'لا يوجد'], correct: 3, exp: 'لا يوجد.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'مدى 18 وأصغر 7، الأكبر:', options: ['11', '25', '26', '126'], correct: 1, exp: '25.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'وسيط 10,2,8,4,6:', options: ['4', '6', '8', '10'], correct: 1, exp: '6.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'وسط 20,25,15,20:', options: ['15', '20', '25', '80'], correct: 1, exp: '20.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'الأفضل مع التطرف:', options: ['الوسط', 'الوسيط', 'المدى', 'المجموع'], correct: 1, exp: 'الوسيط.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'الأفضل مع التماثل:', options: ['الوسط الحسابي', 'المدى', 'المتطرفة', 'الأقصى'], correct: 0, exp: 'الوسط الحسابي.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'وسط 4,6,x هو 5، x =', options: ['3', '5', '6', '15'], correct: 1, exp: '5.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'تجمع النقاط عند 7:', options: ['المنوال', 'المدى', 'المتطرفة', 'الأدنى'], correct: 0, exp: 'المنوال.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'المدى الصغير يدل على:', options: ['تباعد', 'تجانس', 'تطرف', 'لا وسط'], correct: 1, exp: 'تجانس.' },
+            { unit: 'unit7', unitLabel: 'الوحدة السابعة', type: 'اختر', q: 'أكبر − أصغر:', options: ['الوسط', 'الوسيط', 'المنوال', 'المدى'], correct: 3, exp: 'المدى.' }
+        ];
+
+        const ALL_MCQ = [...UNIT_1_2, ...UNIT_3_4_MCQ, ...UNIT_5_6_7];
+        let currentFilter = 'all', activeQuestions = [...ALL_MCQ], index = 0, score = 0;
+
+        // بناء قائمة المقالي
+        const essayList = document.getElementById('essayList');
+        ESSAY_QUESTIONS.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'essay-item';
+            div.innerHTML = `
+                <div class="essay-q">${item.id}. ${item.q}</div>
+                <button type="button" class="toggle-ans-btn">إظهار الإجابة النموذجية</button>
+                <div class="essay-ans">${item.ans}</div>
+            `;
+            const btn = div.querySelector('.toggle-ans-btn'), ans = div.querySelector('.essay-ans');
+            btn.addEventListener('click', () => {
+                const open = ans.style.display === 'block';
+                ans.style.display = open ? 'none' : 'block';
+                btn.textContent = open ? 'إظهار الإجابة النموذجية' : 'إخفاء الإجابة';
+            });
+            essayList.appendChild(div);
+        });
+
+        function renderQ() {
+            const item = activeQuestions[index];
+            document.getElementById('questionCounter').textContent = `السؤال ${index + 1} من ${activeQuestions.length}`;
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('progressFill').style.width = `${(index / activeQuestions.length) * 100}%`;
+            document.getElementById('unitTag').textContent = item.unitLabel;
+            document.getElementById('qTypeTag').textContent = item.type;
+            document.getElementById('questionText').innerHTML = item.q;
+            document.getElementById('feedbackBox').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            item.options.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerHTML = opt;
+                b.onclick = () => checkAnswer(i, b);
+                grid.appendChild(b);
+            });
+        }
+
+        function checkAnswer(i, btn) {
+            const item = activeQuestions[index];
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+            const box = document.getElementById('feedbackBox');
+            if (i === item.correct) {
+                score++;
+                document.getElementById('scoreValue').textContent = score;
+                btn.classList.add('correct');
+                box.className = 'feedback-box correct';
+                box.innerHTML = `أحسنت! إجابة صحيحة 🎉 — ${item.exp}`;
+                playTone([523, 659, 784], 'triangle', 0.25);
+                launchConfetti(45);
+            } else {
+                btn.classList.add('wrong');
+                btns[item.correct].classList.add('correct');
+                box.className = 'feedback-box wrong';
+                box.innerHTML = `إجابة غير صحيحة — النموذج: ${item.exp}`;
+                playTone([155, 195], 'sawtooth', 0.32);
+            }
+            box.style.display = 'block';
+            const next = document.getElementById('nextBtn');
+            next.textContent = index === activeQuestions.length - 1 ? 'عرض النتيجة النهائية 🏆' : 'السؤال التالي ⬅️';
+            next.style.display = 'block';
+        }
+
+        document.getElementById('nextBtn').onclick = () => {
+            index++;
+            if (index < activeQuestions.length) renderQ();
+            else showResults();
+        };
+
+        function showResults() {
+            document.getElementById('quizCard').style.display = 'none';
+            document.getElementById('statsBar').style.display = 'none';
+            document.getElementById('resultCard').style.display = 'block';
+            const total = activeQuestions.length, pct = Math.round((score / total) * 100);
+            document.getElementById('resultPercent').textContent = `${pct}%`;
+            document.getElementById('resultFraction').textContent = `${score} / ${total}`;
+            document.getElementById('certPercent').textContent = `${pct}%`;
+            document.getElementById('resultMsg').textContent = pct >= 95 ? 'مذهل! استحققت شهادة التقدير والتميز.' : (pct >= 75 ? 'أداء رائع جداً!' : 'أعد المحاولة للوصول إلى 95% فأكثر.');
+            document.getElementById('certSection').style.display = pct >= 95 ? 'block' : 'none';
+            if (pct >= 95) launchConfetti(110);
+        }
+
+        document.getElementById('showCertBtn').onclick = () => {
+            const name = document.getElementById('studentNameInput').value.trim();
+            if (!name) return;
+            document.getElementById('certStudentName').textContent = name;
+            document.getElementById('certFrame').style.display = 'block';
+        };
+
+        function startMode(filter) {
+            currentFilter = filter;
+            document.getElementById('resultCard').style.display = 'none';
+            if (filter === 'essay') {
+                document.getElementById('quizCard').style.display = 'none';
+                document.getElementById('statsBar').style.display = 'none';
+                document.getElementById('essayPanel').style.display = 'block';
+                return;
+            }
+            document.getElementById('essayPanel').style.display = 'none';
+            document.getElementById('quizCard').style.display = 'block';
+            document.getElementById('statsBar').style.display = 'flex';
+            activeQuestions = filter === 'all' ? [...ALL_MCQ] : ALL_MCQ.filter(q => q.unit === filter);
+            index = 0; score = 0;
+            renderQ();
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                startMode(btn.dataset.filter);
+            };
+        });
+        document.getElementById('restartBtn').onclick = () => startMode(currentFilter);
+
+        const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
+        let pieces = [], anim = null;
+        const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+        addEventListener('resize', resize); resize();
+        function launchConfetti(n = 50) {
+            const cols = ['#4338ca', '#10b981', '#f59e0b', '#0f766e', '#ec4899'];
+            for (let i = 0; i < n; i++) pieces.push({ x: Math.random() * canvas.width, y: -15, w: 8, h: 6, c: cols[i % cols.length], vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 4 });
+            if (!anim) loop();
+        }
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach((p, i) => { p.y += p.vy; p.x += p.vx; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.w, p.h); if (p.y > canvas.height) pieces.splice(i, 1); });
+            anim = pieces.length ? requestAnimationFrame(loop) : null;
+        }
+
+        window.onload = () => { renderQ(); lockInput.focus(); };
+    </script>
+</body>
+</html>
