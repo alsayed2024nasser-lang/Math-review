@@ -698,7 +698,20 @@
         if (!val) {
           err.textContent = 'من فضلك اكتب كود التفعيل.';
           return;
-        }
+        } 
+          const SUPABASE_URL = 'https://qcsyuyilzhkamhvsljmd.supabase.co';
+const SUPABASE_KEY = '  sb_publishable_DWwpildHjHtrjdhkcZNnbw_DnxnITD2';
+const SUPABASE_TABLE = 'access_codes';
+async function verifyCodeRemote(codeVal) {
+  const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?code=eq.${encodeURIComponent(codeVal)}&select=code,active`;
+  const res = await fetch(url, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return rows.find((r) => r.active !== false) || null;
+}
+          
         let list = [];
         try { list = JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch {}
             const match = list.find((c) => String(c.code || '').trim().toUpperCase() === val.toUpperCase() && c.active !== false);
