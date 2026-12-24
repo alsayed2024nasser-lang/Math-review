@@ -1,0 +1,11 @@
+{
+  "name": "أدمن ناصر",
+  "short_name": "أدمن ناصر",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#312e81",
+  "dir": "rtl",
+  "lang": "ar"
+}
