@@ -657,7 +657,71 @@
     <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {}); <script>
+  (function () {
+    const AUTH_KEY = 'sayed_nasser_student_auth_v1';
+    const CODES_KEY = 'sayed_nasser_student_codes_v1';
+
+    function isAuthorized() {
+      const saved = sessionStorage.getItem(AUTH_KEY) || localStorage.getItem(AUTH_KEY);
+      if (!saved) return false;
+      try {
+        const list = JSON.parse(localStorage.getItem(CODES_KEY) || '[]');
+        if (!list.length) return true;
+        return list.some((c) => c.code === saved && c.active !== false);
+      } catch {
+        return true;
+      }
+    }
+
+    function showGate() {
+      const overlay = document.createElement('div');
+      overlay.id = 'nasser-gate';
+      overlay.style.cssText =
+        'position:fixed;inset:0;z-index:999999;background:#0f172a;color:#f8fafc;' +
+        'display:flex;align-items:center;justify-content:center;padding:18px;font-family:Tahoma,Arial,sans-serif;';
+      overlay.innerHTML =
+        '<div style="width:100%;max-width:400px;background:#1e1b4b;border:1px solid #4338ca;border-radius:16px;padding:22px;text-align:center;">' +
+        '<h2 style="margin:0 0 8px;font-size:19px;">تفعيل دخول الطالب</h2>' +
+        '<p style="margin:0 0 14px;color:#cbd5e1;font-size:13px;">أدخل كود التفعيل المرسل من الأستاذ السيد ناصر أحمد عبر واتساب.</p>' +
+        '<input id="nasser-code-input" type="text" placeholder="NASSER-123456" ' +
+        'style="width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;text-align:center;font-family:monospace;font-size:15px;margin-bottom:10px;" />' +
+        '<button id="nasser-code-btn" type="button" ' +
+        'style="width:100%;padding:12px;border:0;border-radius:10px;background:#22c55e;color:#052e16;font-weight:bold;font-size:14px;cursor:pointer;">تفعيل الدخول</button>' +
+        '<div id="nasser-code-err" style="color:#fca5a5;font-size:13px;margin-top:10px;min-height:18px;"></div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+
+      document.getElementById('nasser-code-btn').onclick = function () {
+        const val = (document.getElementById('nasser-code-input').value || '').trim().toUpperCase();
+        const err = document.getElementById('nasser-code-err');
+        if (!val) {
+          err.textContent = 'من فضلك اكتب كود التفعيل.';
+          return;
+        }
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch {}
+        const match = list.find((c) => c.code === val && c.active !== false);
+        if (list.length && !match) {
+          err.textContent = 'الكود غير صحيح أو موقوف من الأدمن.';
+          return;
+        }
+        localStorage.setItem(AUTH_KEY, val);
+        sessionStorage.setItem(AUTH_KEY, val);
+        overlay.remove();
+      };
+    }
+
+    if (!isAuthorized()) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showGate);
+      } else {
+        showGate();
+      }
+    }
+  })();
+</script>
+    
     });
   }
     </script>
