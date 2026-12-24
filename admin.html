@@ -3,75 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أدمن ناصر — لوحة الإدارة</title>
+  <title>أدمن ناصر — لوحة الإدارة والتفعيل</title>
   <meta name="theme-color" content="#312e81" />
   <link rel="manifest" href="./manifest-admin.json" />
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body {
-      margin: 0;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
-    }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
     .card {
-      max-width: 720px;
-      margin: 0 auto 16px;
-      background: #1e1b4b;
-      border: 1px solid #4338ca;
-      border-radius: 14px;
-      padding: 18px;
+      max-width: 780px; margin: 0 auto 14px; background: #1e1b4b;
+      border: 1px solid #4338ca; border-radius: 14px; padding: 16px;
     }
-    h1 { margin: 0 0 8px; font-size: 20px; }
-    p { margin: 0 0 14px; color: #cbd5e1; font-size: 14px; }
-    label { display: block; margin: 10px 0 6px; font-size: 14px; }
+    h1, h2 { margin: 0 0 8px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 17px; }
+    p { margin: 0 0 12px; color: #cbd5e1; font-size: 13px; }
+    label { display: block; margin: 10px 0 5px; font-size: 13px; }
     input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 14px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px;
     }
-    textarea { min-height: 90px; resize: vertical; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    textarea { min-height: 85px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     button, a.btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 14px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
+      border: 0; border-radius: 10px; padding: 10px 14px; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-block; font-weight: bold;
     }
-    .primary { background: #22c55e; color: #052e16; font-weight: bold; }
+    .primary { background: #22c55e; color: #052e16; }
+    .whatsapp { background: #16a34a; color: #fff; }
     .secondary { background: #334155; color: #f8fafc; }
     .danger { background: #ef4444; color: #fff; }
     .item {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
+      background: #0f172a; border: 1px solid #334155;
+      border-radius: 10px; padding: 12px; margin-top: 10px;
     }
     .badge {
-      display: inline-block;
-      background: #312e81;
-      color: #e0e7ff;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      margin-bottom: 6px;
+      display: inline-block; background: #312e81; color: #e0e7ff;
+      padding: 2px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 6px;
     }
-    .msg { color: #86efac; font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .msg { color: #86efac; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .code-box { font-family: monospace; letter-spacing: 1px; direction: ltr; text-align: center; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>لوحة أدمن ناصر</h1>
-    <p>إضافة مراجعات وتنبيهات رياضيات للمرحلة الابتدائية وحفظها محلياً أو تصديرها كملف JSON.</p>
+    <h1>لوحة أدمن ناصر — التفعيل وملفات الطلاب</h1>
+    <p>توليد أكواد دخول للطلاب، إرسالها عبر واتساب، وإدارة ملفات HTML الخاصة بالمراجعات.</p>
 
+    <label for="studentName">اسم الطالب</label>
+    <input id="studentName" type="text" placeholder="مثال: أحمد محمد" />
+
+    <label for="studentPhone">رقم واتساب الطالب (مع كود الدولة مثل 201xxxxxxxxx)</label>
+    <input id="studentPhone" type="tel" class="code-box" placeholder="2010xxxxxxxx" />
+
+    <label for="accessCode">كود التفعيل (يُنشأ تلقائياً أو يُكتب يدوياً)</label>
+    <div class="row" style="margin-top:0;">
+      <input id="accessCode" type="text" class="code-box" style="flex:1; min-width:180px;" placeholder="NASSER-1234" />
+      <button class="secondary" type="button" onclick="generateCode()">توليد كود</button>
+    </div>
+
+    <div class="row">
+      <button class="primary" type="button" onclick="saveAccessCode()">حفظ وتفعيل الكود</button>
+      <button class="whatsapp" type="button" onclick="sendWhatsAppCode()">إرسال الكود واتساب</button>
+      <a class="btn secondary" href="./index.html">فتح واجهة الطالب</a>
+    </div>
+    <div id="codeMsg" class="msg"></div>
+
+    <div id="codesList"></div>
+  </div>
+
+  <div class="card">
+    <h2>رفع ملف HTML جديد للطلاب (معاينة وتنزيل)</h2>
+    <p>ارفع ملف مراجعة HTML مثل إصدار الطالب لمعاينته أو تنزيله وحفظه في المستودع.</p>
+    <input id="htmlFileInput" type="file" accept=".html,text/html" onchange="handleHtmlUpload(event)" />
+    <div id="htmlMeta" class="msg"></div>
+    <div class="row">
+      <button class="secondary" type="button" onclick="downloadUploadedHtml()">تنزيل الملف المرفوع</button>
+      <button class="secondary" type="button" onclick="previewUploadedHtml()">معاينة في نافذة جديدة</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>إضافة سؤال أو تنبيه للمراجعة</h2>
     <label for="grade">الصف الدراسي</label>
     <select id="grade">
       <option value="الرابع الابتدائي">الرابع الابتدائي</option>
@@ -86,35 +98,157 @@
     <textarea id="details" placeholder="اكتب السؤال أو الإجابة النموذجية هنا..."></textarea>
 
     <div class="row">
-      <button class="primary" onclick="addItem()">حفظ في القائمة</button>
-      <button class="secondary" onclick="exportJson()">تصدير JSON</button>
-      <a class="btn secondary" href="./index.html">فتح واجهة الطالب</a>
+      <button class="primary" type="button" onclick="addItem()">حفظ في القائمة</button>
+      <button class="secondary" type="button" onclick="exportJson()">تصدير JSON</button>
     </div>
     <div id="msg" class="msg"></div>
   </div>
 
   <div class="card">
     <div class="row" style="justify-content: space-between; align-items: center; margin-top: 0;">
-      <h2 style="margin: 0; font-size: 17px;">العناصر المحفوظة (<span id="count">0</span>)</h2>
-      <button class="danger" onclick="clearAll()">حذف الكل</button>
+      <h2 style="margin:0;">العناصر المحفوظة (<span id="count">0</span>)</h2>
+      <button class="danger" type="button" onclick="clearAll()">حذف الكل</button>
     </div>
     <div id="list"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'sayed_nasser_math_items_v1';
+    const ITEMS_KEY = 'sayed_nasser_math_items_v1';
+    const CODES_KEY = 'sayed_nasser_student_codes_v1';
+    const APP_URL = 'https://alsayed2024nasser-lang.github.io/Math-review/';
+    let uploadedHtmlContent = '';
+    let uploadedHtmlName = 'student-review.html';
 
-    function loadItems() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function generateCode() {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('accessCode').value = 'NASSER-' + rand;
+    }
+
+    function loadCodes() {
+      try { return JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveCodesList(list) {
+      localStorage.setItem(CODES_KEY, JSON.stringify(list));
+      renderCodes();
+    }
+
+    function saveAccessCode() {
+      const name = document.getElementById('studentName').value.trim() || 'طالب';
+      const phone = document.getElementById('studentPhone').value.replace(/\D/g, '');
+      const code = document.getElementById('accessCode').value.trim().toUpperCase();
+      const msg = document.getElementById('codeMsg');
+      if (!code) {
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'اكتب أو ولّد كود التفعيل أولاً.';
+        return;
+      }
+      const codes = loadCodes().filter((c) => c.code !== code);
+      codes.unshift({ id: Date.now(), name, phone, code, active: true });
+      saveCodesList(codes);
+      msg.style.color = '#86efac';
+      msg.textContent = 'تم حفظ وتفعيل الكود: ' + code;
+    }
+
+    function toggleCode(id) {
+      const updated = loadCodes().map((c) => c.id === id ? { ...c, active: !c.active } : c);
+      saveCodesList(updated);
+    }
+
+    function deleteCode(id) {
+      saveCodesList(loadCodes().filter((c) => c.id !== id));
+    }
+
+    function buildWhatsAppLink(phone, name, code) {
+      const text = encodeURIComponent(
+        `مرحباً ${name}،\nتم تفعيل دخولك لتطبيق رياضيات ناصر.\nرابط التطبيق: ${APP_URL}\nكود التفعيل: ${code}`
+      );
+      return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+    }
+
+    function sendWhatsAppCode() {
+      const name = document.getElementById('studentName').value.trim() || 'طالب';
+      const phone = document.getElementById('studentPhone').value.replace(/\D/g, '');
+      let code = document.getElementById('accessCode').value.trim().toUpperCase();
+      if (!code) {
+        generateCode();
+        code = document.getElementById('accessCode').value.trim().toUpperCase();
+      }
+      saveAccessCode();
+      window.open(buildWhatsAppLink(phone, name, code), '_blank');
+    }
+
+    function renderCodes() {
+      const codes = loadCodes();
+      const container = document.getElementById('codesList');
+      if (!codes.length) {
+        container.innerHTML = '<p style="margin-top:10px;">لا توجد أكواد تفعيل محفوظة بعد.</p>';
+        return;
+      }
+      container.innerHTML = codes.map((c) => `
+        <div class="item">
+          <span class="badge">${c.active ? 'مفعّل' : 'موقوف'} • ${escapeHtml(c.name)}</span>
+          <div class="code-box" style="font-size:15px; font-weight:bold; margin:4px 0;">${escapeHtml(c.code)}</div>
+          <div style="font-size:12px; color:#94a3b8;">واتساب: ${escapeHtml(c.phone || 'غير محدد')}</div>
+          <div class="row">
+            <a class="btn whatsapp" target="_blank" href="${buildWhatsAppLink(c.phone, c.name, c.code)}">إرسال واتساب</a>
+            <button class="secondary" type="button" onclick="toggleCode(${c.id})">${c.active ? 'إيقاف' : 'تفعيل'}</button>
+            <button class="danger" type="button" onclick="deleteCode(${c.id})">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleHtmlUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      uploadedHtmlName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedHtmlContent = String(reader.result || '');
+        localStorage.setItem('sayed_nasser_uploaded_student_html', uploadedHtmlContent);
+        localStorage.setItem('sayed_nasser_uploaded_student_name', uploadedHtmlName);
+        document.getElementById('htmlMeta').textContent = `تم تحميل الملف: ${uploadedHtmlName} (${uploadedHtmlContent.length} حرف)`;
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadUploadedHtml() {
+      const content = uploadedHtmlContent || localStorage.getItem('sayed_nasser_uploaded_student_html') || '';
+      const name = localStorage.getItem('sayed_nasser_uploaded_student_name') || uploadedHtmlName;
+      if (!content) return alert('ارفع ملف HTML أولاً.');
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function previewUploadedHtml() {
+      const content = uploadedHtmlContent || localStorage.getItem('sayed_nasser_uploaded_student_html') || '';
+      if (!content) return alert('ارفع ملف HTML أولاً.');
+      const win = window.open();
+      if (win) {
+        win.document.write(content);
+        win.document.close();
       }
     }
 
+    function loadItems() {
+      try { return JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]'); } catch { return []; }
+    }
+
     function saveItems(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      render();
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+      renderItems();
     }
 
     function addItem() {
@@ -122,41 +256,25 @@
       const topic = document.getElementById('topic').value.trim();
       const details = document.getElementById('details').value.trim();
       const msg = document.getElementById('msg');
-
       if (!topic || !details) {
         msg.style.color = '#fca5a5';
         msg.textContent = 'اكتب العنوان ونص السؤال أو التنبيه أولاً.';
         return;
       }
-
       const items = loadItems();
-      items.unshift({
-        id: Date.now(),
-        grade,
-        topic,
-        details,
-        createdAt: new Date().toLocaleDateString('ar-EG')
-      });
+      items.unshift({ id: Date.now(), grade, topic, details, createdAt: new Date().toLocaleDateString('ar-EG') });
       saveItems(items);
-
       document.getElementById('topic').value = '';
       document.getElementById('details').value = '';
       msg.style.color = '#86efac';
       msg.textContent = 'تم الحفظ بنجاح.';
     }
 
-    function deleteItem(id) {
-      saveItems(loadItems().filter((item) => item.id !== id));
-    }
-
-    function clearAll() {
-      if (!confirm('تأكيد حذف جميع العناصر المحفوظة؟')) return;
-      saveItems([]);
-    }
+    function deleteItem(id) { saveItems(loadItems().filter((i) => i.id !== id)); }
+    function clearAll() { if (confirm('تأكيد حذف جميع العناصر المحفوظة؟')) saveItems([]); }
 
     function exportJson() {
-      const data = JSON.stringify(loadItems(), null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(loadItems(), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -165,42 +283,30 @@
       URL.revokeObjectURL(url);
     }
 
-    function escapeHtml(text) {
-      return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function render() {
+    function renderItems() {
       const items = loadItems();
-      const list = document.getElementById('list');
       document.getElementById('count').textContent = items.length;
-
+      const list = document.getElementById('list');
       if (!items.length) {
-        list.innerHTML = '<p style="margin-top:12px;">لا توجد عناصر محفوظة حتى الآن.</p>';
+        list.innerHTML = '<p style="margin-top:10px;">لا توجد عناصر محفوظة حتى الآن.</p>';
         return;
       }
-
       list.innerHTML = items.map((item) => `
         <div class="item">
           <span class="badge">${escapeHtml(item.grade)} • ${escapeHtml(item.createdAt)}</span>
           <div style="font-weight:bold; margin-bottom:4px;">${escapeHtml(item.topic)}</div>
           <div style="color:#cbd5e1; font-size:14px; white-space:pre-line;">${escapeHtml(item.details)}</div>
-          <div class="row">
-            <button class="danger" onclick="deleteItem(${item.id})">حذف</button>
-          </div>
+          <div class="row"><button class="danger" type="button" onclick="deleteItem(${item.id})">حذف</button></div>
         </div>
       `).join('');
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
-    render();
+    renderCodes();
+    renderItems();
   </script>
 </body>
 </html>
