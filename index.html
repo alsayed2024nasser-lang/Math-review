@@ -701,8 +701,9 @@
         }
         let list = [];
         try { list = JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch {}
-        const match = list.find((c) => c.code === val && c.active !== false);
-        if (list.length && !match) {
+            const match = list.find((c) => String(c.code || '').trim().toUpperCase() === val.toUpperCase() && c.active !== false);
+    if (!match) {
+
           err.textContent = 'الكود غير صحيح أو موقوف من الأدمن.';
           return;
         }
