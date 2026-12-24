@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <meta name="theme-color" content="#0f766e" />
+<link rel="manifest" href="./manifest-student.json" />
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>معلم الرياضيات السيد ناصر - المراجعة النهائية الشاملة (الوحدات 1-7)</title>
@@ -650,6 +653,14 @@
         }
 
         window.onload = () => { renderQ(); lockInput.focus(); };
+    </script> 
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
     </script>
+    
 </body>
 </html>
