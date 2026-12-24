@@ -1,0 +1,11 @@
+{
+  "name": "رياضيات ناصر",
+  "short_name": "رياضيات ناصر",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar"
+}
