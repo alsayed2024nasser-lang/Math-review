@@ -3,310 +3,345 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-   <title> لوحة أدمن/ السيد ناصر-معلم الرياضيات  </title>
-  <meta name="theme-color" content="#312e81" />
-  <link rel="manifest" href="./manifest-admin.json" />
+  <title>إدارة الإصدار البسيط (HTML) - الأستاذ السيد ناصر أحمد</title>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
+    :root {
+      --navy: #0f2544;
+      --blue: #1d4ed8;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --border: #dbe3ef;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger-bg: #fef2f2;
+      --danger: #dc2626;
+      --ok-bg: #ecfdf5;
+      --ok: #047857;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
     .card {
-      max-width: 780px; margin: 0 auto 14px; background: #1e1b4b;
-      border: 1px solid #4338ca; border-radius: 14px; padding: 16px;
-    }
-    h1, h2 { margin: 0 0 8px; }
-    h1 { font-size: 20px; }
-    h2 { font-size: 17px; }
-    p { margin: 0 0 12px; color: #cbd5e1; font-size: 13px; }
-    label { display: block; margin: 10px 0 5px; font-size: 13px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px;
-    }
-    textarea { min-height: 85px; resize: vertical; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    button, a.btn {
-      border: 0; border-radius: 10px; padding: 10px 14px; font-size: 13px;
-      cursor: pointer; text-decoration: none; display: inline-block; font-weight: bold;
-    }
-    .primary { background: #22c55e; color: #052e16; }
-    .whatsapp { background: #16a34a; color: #fff; }
-    .secondary { background: #334155; color: #f8fafc; }
-    .danger { background: #ef4444; color: #fff; }
-    .item {
-      background: #0f172a; border: 1px solid #334155;
-      border-radius: 10px; padding: 12px; margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 37, 68, 0.06);
     }
     .badge {
-      display: inline-block; background: #312e81; color: #e0e7ff;
-      padding: 2px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 16px;
     }
-    .msg { color: #86efac; font-size: 13px; margin-top: 8px; min-height: 18px; }
-    .code-box { font-family: monospace; letter-spacing: 1px; direction: ltr; text-align: center; }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, monospace;
+    }
+    .file-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-view {
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      margin-left: 6px;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+    .status.err { display: block; background: var(--danger-bg); color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+    }
+    .actions { white-space: nowrap; }
+    .config-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1> لوحة تحكم أدمن أ/ السيد ناصر احمد — معلم الرياضيات </h1>
-    <p>توليد أكواد دخول للطلاب، إرسالها عبر واتساب، وإدارة ملفات HTML الخاصة بالمراجعات.</p>
+  <div class="container">
+    <div class="card">
+      <div class="badge">📄 الإصدار البسيط (HTML)</div>
+      <div class="brand-sub">الأستاذ السيد ناصر أحمد معلم الرياضيات — حفظ دائم على MathCodes</div>
 
-    <label for="studentName">اسم الطالب</label>
-    <input id="studentName" type="text" placeholder="مثال: أحمد محمد" />
+      <div class="field">
+        <label for="gradeSelect">الصف الدراسي</label>
+        <select id="gradeSelect">
+          <option value="الصف الأول الابتدائي">الصف الأول الابتدائي</option>
+          <option value="الصف الثاني الابتدائي">الصف الثاني الابتدائي</option>
+          <option value="الصف الثالث الابتدائي">الصف الثالث الابتدائي</option>
+          <option value="الصف الرابع الابتدائي">الصف الرابع الابتدائي</option>
+          <option value="الصف الخامس الابتدائي">الصف الخامس الابتدائي</option>
+          <option value="الصف السادس الابتدائي">الصف السادس الابتدائي</option>
+        </select>
+      </div>
 
-    <label for="studentPhone">رقم واتساب الطالب (مع كود الدولة مثل 201xxxxxxxxx)</label>
-    <input id="studentPhone" type="tel" class="code-box" placeholder="2010xxxxxxxx" />
+      <div class="field">
+        <label for="titleInput">عنوان الإصدار البسيط</label>
+        <input id="titleInput" type="text" placeholder="الإصدار البسيط - المراجعة النهائية" />
+      </div>
 
-    <label for="accessCode">كود التفعيل (يُنشأ تلقائياً أو يُكتب يدوياً)</label>
-    <div class="row" style="margin-top:0;">
-      <input id="accessCode" type="text" class="code-box" style="flex:1; min-width:180px;" placeholder="NASSER-1234" />
-      <button class="secondary" type="button" onclick="generateCode()">توليد كود</button>
+      <div class="field">
+        <label for="htmlFile">إرفاق ملف HTML</label>
+        <div class="file-box">
+          <input id="htmlFile" type="file" accept=".html,.htm,text/html" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="htmlCode">أو لصق كود HTML</label>
+        <textarea id="htmlCode" placeholder="<!DOCTYPE html>..."></textarea>
+      </div>
+
+      <button id="saveBtn" class="btn btn-primary" type="button" onclick="saveVersion()">
+        💾 حفظ الإصدار البسيط
+      </button>
+
+      <div id="statusBox" class="status"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>الصف</th>
+            <th>العنوان</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="versionsBody">
+          <tr><td colspan="3" style="text-align:center;">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+
+      <div class="config-note">
+        يتم التخزين عبر Google Apps Script في ورقة SimpleVersions داخل MathCodes
+      </div>
     </div>
-
-    <div class="row">
-      <button class="primary" type="button" onclick="saveAccessCode()">حفظ وتفعيل الكود</button>
-      <button class="whatsapp" type="button" onclick="sendWhatsAppCode()">إرسال الكود واتساب</button>
-      <a class="btn secondary" href="./index.html">فتح واجهة الطالب</a>
-    </div>
-    <div id="codeMsg" class="msg"></div>
-
-    <div id="codesList"></div>
-  </div>
-
-  <div class="card">
-    <h2>رفع ملف HTML جديد للطلاب (معاينة وتنزيل)</h2>
-    <p>ارفع ملف مراجعة HTML مثل إصدار الطالب لمعاينته أو تنزيله وحفظه في المستودع.</p>
-    <input id="htmlFileInput" type="file" accept=".html,text/html" onchange="handleHtmlUpload(event)" />
-    <div id="htmlMeta" class="msg"></div>
-    <div class="row">
-      <button class="secondary" type="button" onclick="downloadUploadedHtml()">تنزيل الملف المرفوع</button>
-      <button class="secondary" type="button" onclick="previewUploadedHtml()">معاينة في نافذة جديدة</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>إضافة سؤال أو تنبيه للمراجعة</h2>
-    <label for="grade">الصف الدراسي</label>
-    <select id="grade">
-      <option value="الرابع الابتدائي">الرابع الابتدائي</option>
-      <option value="الخامس الابتدائي">الخامس الابتدائي</option>
-      <option value="السادس الابتدائي">السادس الابتدائي</option>
-    </select>
-
-    <label for="topic">عنوان الدرس أو السؤال</label>
-    <input id="topic" type="text" placeholder="مثال: الكسور الاعتيادية / التعابير الرياضية" />
-
-    <label for="details">نص السؤال أو التنبيه</label>
-    <textarea id="details" placeholder="اكتب السؤال أو الإجابة النموذجية هنا..."></textarea>
-
-    <div class="row">
-      <button class="primary" type="button" onclick="addItem()">حفظ في القائمة</button>
-      <button class="secondary" type="button" onclick="exportJson()">تصدير JSON</button>
-    </div>
-    <div id="msg" class="msg"></div>
-  </div>
-
-  <div class="card">
-    <div class="row" style="justify-content: space-between; align-items: center; margin-top: 0;">
-      <h2 style="margin:0;">العناصر المحفوظة (<span id="count">0</span>)</h2>
-      <button class="danger" type="button" onclick="clearAll()">حذف الكل</button>
-    </div>
-    <div id="list"></div>
   </div>
 
   <script>
-    const ITEMS_KEY = 'sayed_nasser_math_items_v1';
-    const CODES_KEY = 'sayed_nasser_student_codes_v1';
-    const APP_URL = 'https://alsayed2024nasser-lang.github.io/Math-review/';
-    let uploadedHtmlContent = '';
-    let uploadedHtmlName = 'student-review.html';
+    // ضع هنا رابط Web App URL الخاص بـ Apps Script (الذي ينتهي بـ /exec)
+    const API_URL = "PUT_YOUR_WEB_APP_URL_HERE";
 
-    function escapeHtml(text) {
-      return String(text || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const statusBox = document.getElementById("statusBox");
+    const versionsBody = document.getElementById("versionsBody");
+    const saveBtn = document.getElementById("saveBtn");
+
+    function showStatus(msg, type = "ok") {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + type;
     }
 
-    function generateCode() {
-      const rand = Math.floor(100000 + Math.random() * 900000);
-      document.getElementById('accessCode').value = 'NASSER-' + rand;
-    }
-
-    function loadCodes() {
-      try { return JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch { return []; }
-    }
-
-    function saveCodesList(list) {
-      localStorage.setItem(CODES_KEY, JSON.stringify(list));
-      renderCodes();
-    }
-
-    function saveAccessCode() {
-      const name = document.getElementById('studentName').value.trim() || 'طالب';
-      const phone = document.getElementById('studentPhone').value.replace(/\D/g, '');
-      const code = document.getElementById('accessCode').value.trim().toUpperCase();
-      const msg = document.getElementById('codeMsg');
-      if (!code) {
-        msg.style.color = '#fca5a5';
-        msg.textContent = 'اكتب أو ولّد كود التفعيل أولاً.';
-        return;
-      }
-      const codes = loadCodes().filter((c) => c.code !== code);
-      codes.unshift({ id: Date.now(), name, phone, code, active: true });
-      saveCodesList(codes);
-      msg.style.color = '#86efac';
-      msg.textContent = 'تم حفظ وتفعيل الكود: ' + code;
-    }
-
-    function toggleCode(id) {
-      const updated = loadCodes().map((c) => c.id === id ? { ...c, active: !c.active } : c);
-      saveCodesList(updated);
-    }
-
-    function deleteCode(id) {
-      saveCodesList(loadCodes().filter((c) => c.id !== id));
-    }
-
-    function buildWhatsAppLink(phone, name, code) {
-      const text = encodeURIComponent(
-        `مرحباً ${name}،\nتم تفعيل دخولك لتطبيق رياضيات ناصر.\nرابط التطبيق: ${APP_URL}\nكود التفعيل: ${code}`
-      );
-      return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
-    }
-
-    function sendWhatsAppCode() {
-      const name = document.getElementById('studentName').value.trim() || 'طالب';
-      const phone = document.getElementById('studentPhone').value.replace(/\D/g, '');
-      let code = document.getElementById('accessCode').value.trim().toUpperCase();
-      if (!code) {
-        generateCode();
-        code = document.getElementById('accessCode').value.trim().toUpperCase();
-      }
-      saveAccessCode();
-      window.open(buildWhatsAppLink(phone, name, code), '_blank');
-    }
-
-    function renderCodes() {
-      const codes = loadCodes();
-      const container = document.getElementById('codesList');
-      if (!codes.length) {
-        container.innerHTML = '<p style="margin-top:10px;">لا توجد أكواد تفعيل محفوظة بعد.</p>';
-        return;
-      }
-      container.innerHTML = codes.map((c) => `
-        <div class="item">
-          <span class="badge">${c.active ? 'مفعّل' : 'موقوف'} • ${escapeHtml(c.name)}</span>
-          <div class="code-box" style="font-size:15px; font-weight:bold; margin:4px 0;">${escapeHtml(c.code)}</div>
-          <div style="font-size:12px; color:#94a3b8;">واتساب: ${escapeHtml(c.phone || 'غير محدد')}</div>
-          <div class="row">
-            <a class="btn whatsapp" target="_blank" href="${buildWhatsAppLink(c.phone, c.name, c.code)}">إرسال واتساب</a>
-            <button class="secondary" type="button" onclick="toggleCode(${c.id})">${c.active ? 'إيقاف' : 'تفعيل'}</button>
-            <button class="danger" type="button" onclick="deleteCode(${c.id})">حذف</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function handleHtmlUpload(e) {
+    document.getElementById("htmlFile").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      uploadedHtmlName = file.name;
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedHtmlContent = String(reader.result || '');
-        localStorage.setItem('sayed_nasser_uploaded_student_html', uploadedHtmlContent);
-        localStorage.setItem('sayed_nasser_uploaded_student_name', uploadedHtmlName);
-        document.getElementById('htmlMeta').textContent = `تم تحميل الملف: ${uploadedHtmlName} (${uploadedHtmlContent.length} حرف)`;
-      };
-      reader.readAsText(file);
-    }
-
-    function downloadUploadedHtml() {
-      const content = uploadedHtmlContent || localStorage.getItem('sayed_nasser_uploaded_student_html') || '';
-      const name = localStorage.getItem('sayed_nasser_uploaded_student_name') || uploadedHtmlName;
-      if (!content) return alert('ارفع ملف HTML أولاً.');
-      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function previewUploadedHtml() {
-      const content = uploadedHtmlContent || localStorage.getItem('sayed_nasser_uploaded_student_html') || '';
-      if (!content) return alert('ارفع ملف HTML أولاً.');
-      const win = window.open();
-      if (win) {
-        win.document.write(content);
-        win.document.close();
+      document.getElementById("htmlCode").value = await file.text();
+      if (!document.getElementById("titleInput").value.trim()) {
+        document.getElementById("titleInput").value = file.name.replace(/\.(html|htm)$/i, "");
       }
-    }
+    });
 
-    function loadItems() {
-      try { return JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]'); } catch { return []; }
-    }
-
-    function saveItems(items) {
-      localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-      renderItems();
-    }
-
-    function addItem() {
-      const grade = document.getElementById('grade').value;
-      const topic = document.getElementById('topic').value.trim();
-      const details = document.getElementById('details').value.trim();
-      const msg = document.getElementById('msg');
-      if (!topic || !details) {
-        msg.style.color = '#fca5a5';
-        msg.textContent = 'اكتب العنوان ونص السؤال أو التنبيه أولاً.';
+    async function loadVersions() {
+      if (!API_URL.startsWith("http")) {
+        versionsBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#dc2626;">ضع رابط API_URL أولًا داخل الكود</td></tr>';
         return;
       }
-      const items = loadItems();
-      items.unshift({ id: Date.now(), grade, topic, details, createdAt: new Date().toLocaleDateString('ar-EG') });
-      saveItems(items);
-      document.getElementById('topic').value = '';
-      document.getElementById('details').value = '';
-      msg.style.color = '#86efac';
-      msg.textContent = 'تم الحفظ بنجاح.';
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "تعذر التحميل");
+        renderTable(data.items || []);
+      } catch (err) {
+        versionsBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#dc2626;">تعذر تحميل البيانات من MathCodes</td></tr>';
+      }
     }
 
-    function deleteItem(id) { saveItems(loadItems().filter((i) => i.id !== id)); }
-    function clearAll() { if (confirm('تأكيد حذف جميع العناصر المحفوظة؟')) saveItems([]); }
-
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(loadItems(), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'math-review-items.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function renderItems() {
-      const items = loadItems();
-      document.getElementById('count').textContent = items.length;
-      const list = document.getElementById('list');
+    function renderTable(items) {
       if (!items.length) {
-        list.innerHTML = '<p style="margin-top:10px;">لا توجد عناصر محفوظة حتى الآن.</p>';
+        versionsBody.innerHTML = '<tr><td colspan="3" style="text-align:center;">لا توجد إصدارات محفوظة بعد</td></tr>';
         return;
       }
-      list.innerHTML = items.map((item) => `
-        <div class="item">
-          <span class="badge">${escapeHtml(item.grade)} • ${escapeHtml(item.createdAt)}</span>
-          <div style="font-weight:bold; margin-bottom:4px;">${escapeHtml(item.topic)}</div>
-          <div style="color:#cbd5e1; font-size:14px; white-space:pre-line;">${escapeHtml(item.details)}</div>
-          <div class="row"><button class="danger" type="button" onclick="deleteItem(${item.id})">حذف</button></div>
-        </div>
-      `).join('');
+      versionsBody.innerHTML = items.map((item) => `
+        <tr>
+          <td>${escapeHtml(item.grade || "")}</td>
+          <td>${escapeHtml(item.title || "الإصدار البسيط")}</td>
+          <td class="actions">
+            <button class="btn-view" type="button" onclick="previewHtml(${item.row})">عرض</button>
+            <button class="btn-danger" type="button" onclick="deleteVersion(${item.row})">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+      window.__SIMPLE_ITEMS__ = items;
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    function previewHtml(row) {
+      const found = (window.__SIMPLE_ITEMS__ || []).find((x) => Number(x.row) === Number(row));
+      if (!found) return;
+      const win = window.open("", "_blank");
+      if (!win) {
+        showStatus("اسمح بفتح النوافذ المنبثقة لمعاينة الإصدار.", "err");
+        return;
+      }
+      win.document.open();
+      win.document.write(found.html || "");
+      win.document.close();
     }
 
-    renderCodes();
-    renderItems();
+    async function saveVersion() {
+      const grade = document.getElementById("gradeSelect").value;
+      const title = document.getElementById("titleInput").value.trim() || "الإصدار البسيط - المراجعة النهائية";
+      const html = document.getElementById("htmlCode").value.trim();
+
+      if (!html) {
+        showStatus("أرفق ملف HTML أو الصق الكود أولًا.", "err");
+        return;
+      }
+      if (!API_URL.startsWith("http")) {
+        showStatus("يجب استبدال PUT_YOUR_WEB_APP_URL_HERE برابط Apps Script.", "err");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      showStatus("جاري الحفظ في MathCodes...", "ok");
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save", grade, title, html })
+        });
+        document.getElementById("titleInput").value = "";
+        document.getElementById("htmlCode").value = "";
+        document.getElementById("htmlFile").value = "";
+        showStatus("تم إرسال الحفظ بنجاح.", "ok");
+        setTimeout(loadVersions, 1200);
+      } catch (err) {
+        showStatus("حدث خطأ أثناء الحفظ.", "err");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function deleteVersion(row) {
+      if (!confirm("هل تريد حذف هذا الإصدار نهائيًا؟")) return;
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", row })
+        });
+        showStatus("تم حذف الإصدار.", "ok");
+        setTimeout(loadVersions, 1200);
+      } catch (err) {
+        showStatus("تعذر الحذف.", "err");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadVersions();
   </script>
 </body>
 </html>
