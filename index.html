@@ -78,7 +78,7 @@
     .unit-card span { font-size: 12px; color: var(--muted); font-weight: 700; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
     label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 5px; color: var(--navy); }
-    input[type="text"], input[type="password"], select, textarea {
+    input[type="text"], input[type="password"], input[type="file"], select, textarea {
       width: 100%; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--border); font-size: 14px; font-weight: 600; background: #fff;
     }
     .alert { margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; }
@@ -166,6 +166,11 @@
         </div>
         <div class="section-label">اختر الوحدة أو الاختبار الشامل أو الإصدار البسيط:</div>
         <div class="unit-grid" id="unitGrid"></div>
+      </div>
+
+      <div id="librarySection" class="hidden" style="margin-top:16px;">
+        <div class="section-label">📚 مكتبة ملفات الصف (PDF / صور / HTML):</div>
+        <div id="studentFilesList" class="unit-grid"></div>
       </div>
 
       <div id="loginFormWrap">
@@ -259,6 +264,7 @@
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn active" id="tabCodesBtn">🔑 الأكواد والواتساب</button>
         <button type="button" class="admin-tab-btn" id="tabLiteBtn">📄 الإصدار البسيط (HTML)</button>
+        <button type="button" class="admin-tab-btn" id="tabLibraryBtn">📚 مكتبة الملفات (رفع/حذف)</button>
       </div>
 
       <div id="adminTabCodes">
@@ -331,6 +337,34 @@
           </table>
         </div>
       </div>
+
+      <div id="adminTabLibrary" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label for="libGradeSelect">الصف الدراسي</label>
+            <select id="libGradeSelect"></select>
+          </div>
+          <div>
+            <label for="libTitleInput">عنوان الملف للطلاب</label>
+            <input type="text" id="libTitleInput" placeholder="مثال: ملخص الوحدة الأولى PDF" />
+          </div>
+          <div>
+            <label for="libFileInput">اختيار ملف (PDF / صورة / HTML)</label>
+            <input type="file" id="libFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.html,.htm,application/pdf,image/*,text/html" />
+          </div>
+        </div>
+        <div class="hero-actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary btn-sm" id="uploadLibFileBtn">☁️ رفع وحفظ للمنصة</button>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshLibBtn">🔄 تحديث القائمة</button>
+        </div>
+        <div id="libAdminMsg"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الصف</th><th>العنوان</th><th>النوع</th><th>إجراء</th></tr></thead>
+            <tbody id="adminLibraryTable"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- HIDDEN ADMIN PASSWORD MODAL -->
@@ -371,7 +405,6 @@
     const TEACHER_NAME = "أ/ السيد ناصر أحمد معلم الرياضيات";
     const WHATSAPP_DISPLAY = "01144585971";
     const WHATSAPP_INTL = "201144585971";
-    // SHA-256 hash for admin/teacher password (hidden from plain text)
     const ADMIN_PASS_SHA256 = "ddd78a7239e7501542312b6bbb6ffb73711299fe1a4863be292eb4a5a04a51f7";
     const PLATFORM_URL = "https://alsayed2024nasser-lang.github.io/Math-review/";
     const API_URL = "https://script.google.com/macros/s/AKfycbyHSSq7PfAIE6Hj2rJzSZ-JpIRqHSkSB7OwldLUgQICf8gSr4RnyNslpiX7V-PN_qhM/exec";
@@ -405,6 +438,8 @@
       liteCustom: "nas_math_lite_custom_v1",
       liteDeleted: "nas_math_lite_deleted_v1"
     };
+    const LIB_CACHE_KEY = "nas_math_cloud_files_v1";
+    const LIB_ADMIN_TOKEN_KEY = "nas_math_admin_token_v1";
 
     const readStore = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
     const writeStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -415,7 +450,6 @@
         const digest = await crypto.subtle.digest("SHA-256", buf);
         return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
       }
-      // Fallback pure-JS SHA-256 for non-HTTPS contexts
       function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
       const K = [
         0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -489,6 +523,15 @@
       return await res.json();
     }
 
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
     function showAlert(id, text, type = "err") {
       document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${text}</div>`;
     }
@@ -540,6 +583,7 @@
 
       if (!unlockedSession || unlockedSession.grade !== selectedGrade) {
         unitSection.classList.add("hidden");
+        document.getElementById("librarySection").classList.add("hidden");
         loginWrap.classList.remove("hidden");
         return;
       }
@@ -547,6 +591,7 @@
       loginWrap.classList.add("hidden");
       unitSection.classList.remove("hidden");
       document.getElementById("unlockedInfo").textContent = `✅ مرحباً ${unlockedSession.student} — تم تفعيل ${selectedGrade}`;
+      renderStudentLibrary();
       grid.innerHTML = "";
 
       unitNames.forEach(name => {
@@ -673,7 +718,7 @@
       }
     }
 
-    function openLiteViewer(entry) {
+    function openViewerModal(entry) {
       const wm = document.getElementById("viewerWatermark");
       wm.innerHTML = "";
       for (let i = 0; i < 36; i++) {
@@ -682,10 +727,18 @@
         d.textContent = `${TEACHER_NAME} • للعرض فقط`;
         wm.appendChild(d);
       }
-      document.getElementById("viewerTitle").textContent = `📄 ${entry.title || "الإصدار البسيط"}`;
-      document.getElementById("liteViewerIframe").srcdoc = entry.html || "";
+      document.getElementById("viewerTitle").textContent = `📄 ${entry.title || "ملف تعليمي"}`;
+      const iframe = document.getElementById("liteViewerIframe");
+      iframe.removeAttribute("srcdoc");
+      iframe.removeAttribute("src");
+      if (entry.url) {
+        iframe.src = entry.url;
+      } else {
+        iframe.srcdoc = entry.html || "";
+      }
       document.getElementById("liteViewerOverlay").classList.remove("hidden");
     }
+    function openLiteViewer(entry) { openViewerModal(entry); }
 
     async function syncCloudCodes() {
       try {
@@ -748,6 +801,7 @@
         adminPassInput.focus();
         return;
       }
+      sessionStorage.setItem(LIB_ADMIN_TOKEN_KEY, enteredHash);
       adminAuthModal.classList.add("hidden");
       document.getElementById("adminScreen").classList.remove("hidden");
       syncCloudCodes();
@@ -777,19 +831,27 @@
     };
     document.getElementById("resetUsedBtn").onclick = () => { writeStore(STORE.usedCodes, {}); renderAdminCodesTable(); };
 
-    document.getElementById("tabCodesBtn").onclick = () => {
-      document.getElementById("tabCodesBtn").classList.add("active");
-      document.getElementById("tabLiteBtn").classList.remove("active");
-      document.getElementById("adminTabCodes").classList.remove("hidden");
-      document.getElementById("adminTabLite").classList.add("hidden");
-    };
+    function setActiveAdminTab(tab) {
+      document.getElementById("tabCodesBtn").classList.toggle("active", tab === "codes");
+      document.getElementById("tabLiteBtn").classList.toggle("active", tab === "lite");
+      document.getElementById("tabLibraryBtn").classList.toggle("active", tab === "library");
+      document.getElementById("adminTabCodes").classList.toggle("hidden", tab !== "codes");
+      document.getElementById("adminTabLite").classList.toggle("hidden", tab !== "lite");
+      document.getElementById("adminTabLibrary").classList.toggle("hidden", tab !== "library");
+    }
+
+    document.getElementById("tabCodesBtn").onclick = () => setActiveAdminTab("codes");
     document.getElementById("tabLiteBtn").onclick = () => {
-      document.getElementById("tabLiteBtn").classList.add("active");
-      document.getElementById("tabCodesBtn").classList.remove("active");
-      document.getElementById("adminTabLite").classList.remove("hidden");
-      document.getElementById("adminTabCodes").classList.add("hidden");
+      setActiveAdminTab("lite");
       document.getElementById("liteGradeSelect").innerHTML = Object.keys(CURRICULUM).map(g => `<option value="${g}">${g}</option>`).join("");
     };
+    document.getElementById("tabLibraryBtn").onclick = () => {
+      setActiveAdminTab("library");
+      document.getElementById("libGradeSelect").innerHTML = Object.keys(CURRICULUM).map(g => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("libGradeSelect").value = selectedGrade;
+      renderAdminLibraryTable();
+    };
+
     document.getElementById("liteFileInput").addEventListener("change", e => {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -820,6 +882,148 @@
       const c = readStore(STORE.liteCustom, {}); delete c[g]; writeStore(STORE.liteCustom, c);
       const d = readStore(STORE.liteDeleted, []); if (!d.includes(g)) d.push(g); writeStore(STORE.liteDeleted, d);
       renderAdminLiteTable(); renderGradeTabs();
+    };
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const res = String(r.result || "");
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function getCachedFiles() { return readStore(LIB_CACHE_KEY, []); }
+
+    async function fetchCloudFiles(grade = "") {
+      try {
+        const qs = new URLSearchParams({ action: "listFiles", grade }).toString();
+        const res = await fetch(`${API_URL}?${qs}`, { method: "GET", cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.files)) {
+          if (!grade) writeStore(LIB_CACHE_KEY, data.files);
+          return data.files;
+        }
+      } catch {}
+      const cached = getCachedFiles();
+      return grade ? cached.filter(f => f.grade === grade) : cached;
+    }
+
+    function detectFileBadge(file) {
+      const t = String(file.mimeType || file.type || file.title || "").toLowerCase();
+      if (t.includes("pdf") || t.endsWith(".pdf")) return "PDF";
+      if (t.includes("html") || t.endsWith(".html") || t.endsWith(".htm")) return "HTML";
+      if (t.includes("image") || /\.(png|jpe?g|webp)/.test(t)) return "صورة";
+      return "ملف";
+    }
+
+    async function renderStudentLibrary() {
+      const sec = document.getElementById("librarySection");
+      const listEl = document.getElementById("studentFilesList");
+      if (!unlockedSession || unlockedSession.grade !== selectedGrade) {
+        sec.classList.add("hidden");
+        return;
+      }
+      sec.classList.remove("hidden");
+      listEl.innerHTML = `<div class="unit-card"><h4>⏳ جاري تحميل ملفات الصف...</h4></div>`;
+      const files = await fetchCloudFiles(selectedGrade);
+      if (!files.length) {
+        listEl.innerHTML = `<div class="unit-card"><h4>📂 لا توجد ملفات مرفوعة لهذا الصف حالياً</h4><span>سيظهر هنا أي ملف يرفعه المعلم تلقائياً</span></div>`;
+        return;
+      }
+      listEl.innerHTML = "";
+      files.forEach(f => {
+        const card = document.createElement("div");
+        card.className = "unit-card lite-edition";
+        const badge = detectFileBadge(f);
+        card.innerHTML = `<h4>📎 ${f.title || "ملف"}</h4><span>${badge} • عرض مباشر</span>`;
+        card.onclick = () => openViewerModal({ title: f.title, url: f.url });
+        listEl.appendChild(card);
+      });
+    }
+
+    async function renderAdminLibraryTable() {
+      const tbody = document.getElementById("adminLibraryTable");
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">جاري التحميل...</td></tr>`;
+      const files = await fetchCloudFiles("");
+      if (!files.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">لا توجد ملفات مرفوعة بعد</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = files.map(f => `
+        <tr>
+          <td>${f.grade || "—"}</td>
+          <td><strong>${f.title || ""}</strong></td>
+          <td>${detectFileBadge(f)}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="previewLibFile('${encodeURIComponent(f.title || "")}','${encodeURIComponent(f.url || "")}')">👁️ عرض</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteLibFile('${f.id}')">🗑️ حذف</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.previewLibFile = (tEnc, uEnc) => {
+      openViewerModal({ title: decodeURIComponent(tEnc), url: decodeURIComponent(uEnc) });
+    };
+
+    window.deleteLibFile = async (id) => {
+      if (!id) return;
+      try {
+        const token = sessionStorage.getItem(LIB_ADMIN_TOKEN_KEY) || "";
+        const data = await postApi({ action: "deleteFile", id, adminToken: token });
+        if (data && data.ok) {
+          showAlert("libAdminMsg", "تم حذف الملف من المنصة وGoogle Drive.", "ok");
+          renderAdminLibraryTable();
+          if (unlockedSession) renderStudentLibrary();
+          return;
+        }
+        showAlert("libAdminMsg", data?.message || "تعذر حذف الملف من الخادم.", "err");
+      } catch {
+        showAlert("libAdminMsg", "خطأ في الاتصال بالخادم أثناء الحذف.", "err");
+      }
+    };
+
+    document.getElementById("refreshLibBtn").onclick = renderAdminLibraryTable;
+
+    document.getElementById("uploadLibFileBtn").onclick = async () => {
+      const grade = document.getElementById("libGradeSelect").value;
+      const titleInput = document.getElementById("libTitleInput");
+      const fileInput = document.getElementById("libFileInput");
+      const file = fileInput.files?.[0];
+      if (!file) return showAlert("libAdminMsg", "اختر ملفاً (PDF أو صورة أو HTML) أولاً.", "err");
+      if (file.size > 12 * 1024 * 1024) return showAlert("libAdminMsg", "حجم الملف كبير (الحد الأقصى المقترح 12MB عبر Apps Script).", "err");
+
+      const title = titleInput.value.trim() || file.name;
+      showAlert("libAdminMsg", "⏳ جاري رفع الملف وحفظه سحابياً...", "info");
+      try {
+        const base64 = await fileToBase64(file);
+        const token = sessionStorage.getItem(LIB_ADMIN_TOKEN_KEY) || "";
+        const data = await postApi({
+          action: "uploadFile",
+          grade,
+          title,
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          base64,
+          adminToken: token
+        });
+        if (data && data.ok) {
+          titleInput.value = "";
+          fileInput.value = "";
+          showAlert("libAdminMsg", `✅ تم رفع "${title}" وإتاحته لطلاب ${grade}.`, "ok");
+          renderAdminLibraryTable();
+          if (unlockedSession && unlockedSession.grade === grade) renderStudentLibrary();
+        } else {
+          showAlert("libAdminMsg", data?.message || "فشل الرفع — تأكد من تحديث كود Apps Script.", "err");
+        }
+      } catch {
+        showAlert("libAdminMsg", "تعذر إتمام الرفع السحابي.", "err");
+      }
     };
 
     document.getElementById("studentPhotoInput").addEventListener("change", e => {
