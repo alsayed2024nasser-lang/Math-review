@@ -1055,10 +1055,10 @@
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, "_blank", "noopener");
     };
-    document.getElementById("addBulkCodesBtn").onclick = async () => {
+
       playBubblePop("tab");
-      const codes = document.getElementById("bulkCodesInput").value.split(/[
-,،]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+            const codes = document.getElementById("bulkCodesInput").value.split(/[\n,،]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+
       if (!codes.length) return;
       const existing = readStore(STORE.customCodes, []);
       writeStore(STORE.customCodes, Array.from(new Set([...existing, ...codes])));
