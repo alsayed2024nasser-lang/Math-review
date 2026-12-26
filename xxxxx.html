@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة أ/ السيد ناصر أحمد معلم الرياضيات - مدرسة جزيرة البوحه | الاختبارات التفاعلية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f2557;
+      --navy-2: #1a3a8a;
+      --blue: #2563eb;
+      --gold: #d97706;
+      --gold-light: #fbbf24;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #dc2626;
+      --rose-bg: #fef2f2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(15, 37, 87, 0.08);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(37,99,235,0.06), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(217,119,6,0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; }
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #1e40af 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 16px 40px rgba(15, 37, 87, 0.22);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .hero-brand h1 { margin: 0 0 4px; font-size: 23px; font-weight: 900; }
+    .hero-teacher-name { color: #fde68a; }
+    .hero-brand p { margin: 0; font-size: 13px; color: #dbeafe; font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 16px; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--navy-2)); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #111827; }
+    .btn-wa { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+    .btn-glass { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-danger { background: var(--rose-bg); color: var(--rose); border: 1px solid #fecaca; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .section-label { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 10px; }
+    .grade-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .grade-tab {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 10px;
+      text-align: center; cursor: pointer; font-weight: 800; font-size: 13.5px; color: var(--text);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .grade-tab:active { transform: scale(0.96); }
+    .grade-tab.active { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; border-color: var(--navy); }
+    .grade-tab .badge { display: block; font-size: 11px; margin-top: 3px; opacity: 0.85; }
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .unit-card { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; transition: transform 0.14s ease; }
+    .unit-card:active { transform: scale(0.98); }
+    .unit-card.comprehensive { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b; }
+    .unit-card.lite-edition { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #10b981; }
+    .unit-card.locked-card { opacity: 0.72; border-style: dashed; border-color: #fca5a5; background: #fff5f5; }
+    .unit-card h4 { margin: 0 0 4px; font-size: 14px; font-weight: 800; color: var(--navy); }
+    .unit-card span { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
+    label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 5px; color: var(--navy); }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--border); font-size: 14px; font-weight: 600; background: #fff;
+    }
+    .alert { margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .alert-err { background: var(--rose-bg); color: var(--rose); border: 1px solid #fecaca; }
+    .alert-ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid #a7f3d0; }
+    .alert-info { background: #eff6ff; color: var(--navy-2); border: 1px solid #bfdbfe; }
+    .progress-wrap { background: #e2e8f0; height: 9px; border-radius: 999px; overflow: hidden; margin: 10px 0 16px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--gold-light)); }
+    .q-text { font-size: 19px; font-weight: 800; line-height: 1.7; color: var(--navy); margin: 8px 0 16px; }
+    .options-list { display: grid; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: right; background: #f8fafc; border: 2px solid var(--border); border-radius: 14px;
+      padding: 13px 16px; font-size: 15.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 12px;
+    }
+    .opt-btn.selected { border-color: var(--blue); background: #eff6ff; }
+    .opt-letter { width: 30px; height: 30px; border-radius: 9px; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; }
+    .opt-btn.selected .opt-letter { background: var(--blue); color: #fff; }
+    .quiz-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+    .score-hero { text-align: center; padding: 24px 16px; border-radius: 18px; background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1.5px solid #bfdbfe; margin-bottom: 16px; }
+    .score-circle {
+      width: 126px; height: 126px; border-radius: 50%; margin: 0 auto 12px;
+      background: conic-gradient(var(--blue) var(--pct, 0%), #e2e8f0 0); display: flex; align-items: center; justify-content: center;
+    }
+    .score-circle::after {
+      content: attr(data-label); width: 98px; height: 98px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: var(--navy);
+    }
+    .cert-outer { background: linear-gradient(135deg, #0f2557, #1e3a8a, #d97706, #fbbf24); padding: 8px; border-radius: 22px; margin: 18px 0; }
+    .cert-inner { background: #fffef9; border: 3px double #b45309; border-radius: 16px; padding: 28px 26px; text-align: center; }
+    .cert-student-name { font-size: 28px; font-weight: 900; color: #0f2557; border-bottom: 3px solid #d97706; display: inline-block; padding: 6px 24px; margin: 10px 0; }
+    .cert-photo-frame { width: 112px; height: 132px; border: 3px solid #d97706; border-radius: 14px; overflow: hidden; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: #fef3c7; }
+    .cert-photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .review-item { border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: #fff; }
+    .review-item.ok { border-right: 5px solid var(--emerald); }
+    .review-item.bad { border-right: 5px solid var(--rose); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 800; }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px; }
+    .admin-tab-btn { background: #f1f5f9; color: var(--navy); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .admin-tab-btn.active { background: var(--navy); color: #fff; }
+    .unlocked-banner { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; color: #065f46; }
+    .device-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #a7f3d0; color: #0f2557; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; direction: ltr; }
+    .pill-disabled { background: #fef2f2; color: #991b1b; }
+    .pill-active { background: #eff6ff; color: #1d4ed8; }
+    .viewer-overlay { position: fixed; inset: 0; z-index: 3000; background: #0f172a; display: flex; flex-direction: column; }
+    .viewer-topbar { background: var(--navy); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .viewer-body { position: relative; flex: 1; background: #fff; overflow: hidden; }
+    .viewer-iframe { width: 100%; height: 100%; border: 0; }
+    .viewer-watermark { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: 150px; transform: rotate(-22deg) scale(1.3); opacity: 0.075; }
+    .viewer-wm-item { display: flex; align-items: center; justify-content: center; font-weight: 900; color: #0f2557; white-space: nowrap; }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 4000; background: rgba(15, 23, 42, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: #fff; border-radius: 20px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 1.5px solid var(--border);
+    }
+    .site-footer { text-align: center; margin-top: 18px; padding: 16px; background: var(--navy); color: #e2e8f0; border-radius: 18px; font-size: 13px; font-weight: 700; }
+    .pill-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .pill-open { background: #dcfce7; color: #166534; }
+    .pill-locked { background: #fee2e2; color: #991b1b; }
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card:not(.hidden), .admin-tab-panel:not(.hidden) {
+      animation: panelFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .grade-tab, .unit-card, .btn, .admin-tab-btn, .opt-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .grade-tab:hover, .unit-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 37, 87, 0.12); }
+    .hidden { display: none !important; }
+    @media print { .no-print { display: none !important; } .cert-outer { box-shadow: none; margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero no-print">
+      <div class="hero-brand">
+        <h1>📐 منصة <span class="hero-teacher-name">أ/ السيد ناصر أحمد معلم الرياضيات - مدرسة جزيرة البوحه</span></h1>
+        <p>الاختبارات التفاعلية • ربط سحابي (MathCodes) • © 2027</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-glass" id="soundToggleBtn" type="button">🔊 الصوت مفعل</button>
+        <button class="btn btn-gold" id="openAdminBtn" type="button">⚙️ لوحة المعلم</button>
+        <a class="btn btn-wa" id="waHeaderBtn" target="_blank" rel="noopener">💬 طلب كود</a>
+      </div>
+    </header>
+
+    <!-- HOME / LOGIN -->
+    <section class="card no-print" id="homeScreen">
+      <div class="section-label">1️⃣ اختر الصف الدراسي:</div>
+      <div class="grade-tabs" id="gradeTabs"></div>
+
+      <div id="unitSection" class="hidden">
+        <div class="unlocked-banner">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span id="unlockedInfo">✅ تم تفعيل الصف بنجاح!</span>
+            <span class="device-chip" id="studentDeviceBadge" title="معرف الجهاز">📱 DEV-XXXX</span>
+          </div>
+          <button class="btn btn-outline btn-sm" id="changeStudentBtn" type="button">🔄 تغيير الطالب / الكود</button>
+        </div>
+        <div class="section-label">اختر الوحدة أو الاختبار الشامل أو الإصدار البسيط / الملفات المرفوعة:</div>
+        <div class="unit-grid" id="unitGrid"></div>
+        <div id="studentAccessMsg"></div>
+      </div>
+
+      <div id="loginFormWrap">
+        <div class="section-label">2️⃣ بيانات الطالب وكود التفعيل:</div>
+        <div class="form-grid">
+          <div>
+            <label for="studentName">الاسم الثلاثي *</label>
+            <input id="studentName" type="text" placeholder="مثال: أحمد محمد علي" />
+          </div>
+          <div>
+            <label for="studentGroup">الفصل / المجموعة (اختياري)</label>
+            <input id="studentGroup" type="text" placeholder="مثال: 4/أ" />
+          </div>
+          <div>
+            <label for="activationCode">كود التفعيل *</label>
+            <input id="activationCode" type="text" placeholder="مثال: NASSER-101" autocomplete="off" />
+          </div>
+        </div>
+        <div class="hero-actions" style="margin-top:16px;">
+          <button class="btn btn-primary" id="startQuizBtn" type="button">🔓 تفعيل الكود سحابياً</button>
+          <a class="btn btn-wa" id="waRequestBtn" target="_blank" rel="noopener">📲 اطلب كود تفعيل (01144585971)</a>
+        </div>
+        <div id="loginMsg"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="card hidden no-print" id="quizScreen">
+      <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--muted);">
+        <span id="quizMetaBadge"></span>
+        <span id="quizCounter"></span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="q-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-outline" id="prevBtn" type="button">➡️ السابق</button>
+        <div class="hero-actions">
+          <button class="btn btn-outline" id="nextBtn" type="button">التالي ⬅️</button>
+          <button class="btn btn-primary" id="finishBtn" type="button">✅ إنهاء وتسليم الاختبار</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="hidden" id="resultScreen">
+      <div class="card no-print">
+        <div class="score-hero">
+          <div class="score-circle" id="scoreCircle" data-label="0%"></div>
+          <h2 style="margin:6px 0 2px;color:var(--navy);" id="resultStudentName"></h2>
+          <div id="gradeBadge" style="display:inline-block;padding:5px 16px;border-radius:999px;font-weight:900;"></div>
+          <p style="margin:6px 0 0;color:var(--muted);font-weight:700;" id="resultMeta"></p>
+        </div>
+        <div id="certBanner" class="alert alert-ok hidden">🏆 ألف مبروك! حصلت على <strong>85% فأكثر</strong> وتم فتح شهادة التقدير الملوّنة بالأسفل.</div>
+        <div class="hero-actions">
+          <button class="btn btn-gold hidden" id="printCertBtn" onclick="window.print()" type="button">🖨️ طباعة الشهادة</button>
+          <label class="btn btn-outline hidden" id="uploadPhotoLabel" style="margin:0;cursor:pointer;">
+            📷 إضافة صورة الطالب
+            <input type="file" id="studentPhotoInput" accept="image/*" style="display:none;" />
+          </label>
+          <button class="btn btn-primary" id="backHomeBtn" type="button">🏠 العودة للرئيسية</button>
+        </div>
+      </div>
+
+      <div class="cert-outer hidden" id="certificateBox">
+        <div class="cert-inner">
+          <div class="cert-photo-frame">
+            <img id="certPhotoImg" class="hidden" alt="صورة الطالب" />
+            <span id="certPhotoPlaceholder" style="font-size:11px;font-weight:800;color:#92400e;">صورة الطالب</span>
+          </div>
+          <h2 style="margin:12px 0 4px;color:var(--navy);">شهادة تقدير وتفوق</h2>
+          <div class="cert-student-name" id="certStudentName"></div>
+          <p id="certBodyText" style="font-weight:700;line-height:1.8;"></p>
+          <div style="margin-top:16px;font-weight:900;color:var(--navy);">أ/ السيد ناصر أحمد معلم الرياضيات - مدرسة جزيرة البوحه</div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h3 style="margin:0 0 12px;color:var(--navy);">📋 مراجعة الإجابات</h3>
+        <div id="reviewList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section class="card hidden no-print" id="adminScreen">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 style="margin:0;color:var(--navy);">⚙️ لوحة المعلم والأدمن</h3>
+        <button class="btn btn-outline btn-sm" id="closeAdminBtn" type="button">إغلاق ✖</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" id="tabCodesBtn">🔑 الأكواد والواتساب</button>
+        <button type="button" class="admin-tab-btn" id="tabLiteBtn">📄 الإصدار البسيط والملفات</button>
+        <button type="button" class="admin-tab-btn" id="tabAccessBtn">🔒 قفل وفتح الطلاب</button>
+      </div>
+
+      <div id="adminTabCodes">
+        <div class="form-grid">
+          <div>
+            <label for="waPhoneInput">رقم واتساب ولي الأمر / الطالب</label>
+            <input id="waPhoneInput" type="text" placeholder="2010xxxxxxxx" />
+          </div>
+          <div>
+            <label for="waStudentInput">اسم الطالب للرسالة</label>
+            <input id="waStudentInput" type="text" placeholder="مثال: أحمد محمد" />
+          </div>
+          <div>
+            <label for="waCodeInput">الكود المراد إرساله</label>
+            <input id="waCodeInput" type="text" placeholder="مثال: NASSER-101" />
+          </div>
+        </div>
+        <div class="hero-actions" style="margin-top:10px;">
+          <button class="btn btn-wa btn-sm" id="sendWaCodeBtn" type="button">📲 إرسال واتساب</button>
+          <button class="btn btn-outline btn-sm" id="syncCloudBtn" type="button">☁️ مزامنة من Google Sheets</button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="bulkCodesInput">إضافة أكواد جديدة (سطر أو فاصلة لكل كود)</label>
+          <textarea id="bulkCodesInput" rows="2" placeholder="NASSER-101, NASSER-102"></textarea>
+          <div class="form-grid" style="margin-top:10px;">
+            <div>
+              <label for="manageCodeInput">إيقاف / تشغيل كود طالب مباشرة</label>
+              <input id="manageCodeInput" type="text" placeholder="مثال: NASSER-101" autocomplete="off" />
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-danger btn-sm" id="disableCodeBtn" type="button">⛔ إيقاف الكود</button>
+              <button class="btn btn-primary btn-sm" id="enableCodeBtn" type="button">✅ تشغيل الكود (فك الجهاز)</button>
+            </div>
+          </div>
+          <div class="hero-actions" style="margin-top:10px;">
+            <button class="btn btn-primary btn-sm" id="addBulkCodesBtn" type="button">➕ إضافة محلياً وسحابياً</button>
+            <button class="btn btn-danger btn-sm" id="resetUsedBtn" type="button">🔄 تصفير الأكواد المحلية</button>
+          </div>
+          <div id="adminMsg"></div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>الكود</th><th>الحالة</th><th>الطالب</th><th>معرف الجهاز</th><th>تحكم</th></tr>
+            </thead>
+            <tbody id="adminCodesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabLite" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label for="liteGradeSelect">الصف الدراسي</label>
+            <select id="liteGradeSelect"></select>
+          </div>
+          <div>
+            <label for="liteTitleInput">عنوان الملف / الإصدار</label>
+            <input type="text" id="liteTitleInput" placeholder="الإصدار البسيط - المراجعة النهائية" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="liteFileInput">إرفاق أي ملف (HTML / PDF / صور / نص / مضغوط)</label>
+          <input type="file" id="liteFileInput" accept=".html,.htm,text/html,.pdf,image/*,.txt,.doc,.docx" />
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:700;">
+            * رفع سحابي تلقائي إلى Google Drive (حتى 25MB للملف الواحد) مع حفظ احتياطي محلي في IndexedDB (حتى 12MB) لضمان عدم ضياع أي ملف.
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="liteHtmlInput">أو لصق كود HTML</label>
+          <textarea id="liteHtmlInput" rows="5" dir="ltr" style="font-family:monospace;font-size:12px;"></textarea>
+        </div>
+        <div class="hero-actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary btn-sm" id="saveLiteBtn">💾 حفظ ورفع سحابياً</button>
+          <button type="button" class="btn btn-outline btn-sm" id="syncCloudFilesBtn">☁️ مزامنة الملفات السحابية</button>
+        </div>
+        <div id="liteAdminMsg"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الصف</th><th>العنوان والنوع</th><th>إجراء</th></tr></thead>
+            <tbody id="adminLiteTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabAccess" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label for="accessGradeSelect">الصف الدراسي</label>
+            <select id="accessGradeSelect"></select>
+          </div>
+          <div>
+            <label for="accessCodeInput">كود الطالب (أو * لقفل/فتح الصف بالكامل)</label>
+            <input id="accessCodeInput" type="text" placeholder="مثال: NASSER-101 أو *" />
+          </div>
+          <div>
+            <label for="accessStudentInput">اسم الطالب (اختياري للتوضيح)</label>
+            <input id="accessStudentInput" type="text" placeholder="مثال: أحمد محمد" />
+          </div>
+        </div>
+        <div class="hero-actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-danger btn-sm" id="lockEditionBtn">🔒 قفل الإصدار</button>
+          <button type="button" class="btn btn-primary btn-sm" id="unlockEditionBtn">🔓 فتح الإصدار</button>
+          <button type="button" class="btn btn-outline btn-sm" id="syncCloudLocksBtn">☁️ مزامنة القفل سحابياً</button>
+        </div>
+        <div id="accessAdminMsg"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الصف</th><th>الكود / النطاق</th><th>الطالب</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="adminAccessTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIDDEN ADMIN PASSWORD MODAL -->
+    <div class="modal-backdrop hidden no-print" id="adminAuthModal" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+      <div class="modal-card">
+        <h3 id="adminAuthTitle" style="margin:0 0 6px;color:var(--navy);">🔐 دخول لوحة المعلم / الأدمن</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);font-weight:700;">أدخل كلمة المرور (غير مرئية أثناء الكتابة).</p>
+        <form id="adminAuthForm">
+          <label for="adminPassInput">كلمة المرور</label>
+          <input id="adminPassInput" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required />
+          <div id="adminAuthError" class="alert alert-err hidden">كلمة المرور غير صحيحة.</div>
+          <div class="hero-actions" style="margin-top:14px;justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" id="cancelAdminAuthBtn">إلغاء</button>
+            <button type="submit" class="btn btn-primary btn-sm">دخول</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PROTECTED VIEWER -->
+    <div class="viewer-overlay hidden no-print" id="liteViewerOverlay" oncontextmenu="return false;">
+      <div class="viewer-topbar">
+        <strong id="viewerTitle">📄 الإصدار البسيط</strong>
+        <button type="button" class="btn btn-gold btn-sm" id="closeViewerBtn">✖ إغلاق</button>
+      </div>
+      <div class="viewer-body">
+        <div class="viewer-watermark" id="viewerWatermark"></div>
+        <iframe id="liteViewerIframe" class="viewer-iframe" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+      </div>
+    </div>
+
+    <footer class="site-footer no-print">
+      © 2027 جميع حقوق النشر والإعداد محفوظة لـ <strong>أ/ السيد ناصر أحمد معلم الرياضيات - مدرسة جزيرة البوحه</strong>
+    </footer>
+  </div>
+
+  <script>
+    const TEACHER_NAME = "أ/ السيد ناصر أحمد معلم الرياضيات - مدرسة جزيرة البوحه";
+    const WHATSAPP_DISPLAY = "01144585971";
+    const WHATSAPP_INTL = "201144585971";
+    const ADMIN_PASS_SHA256 = "ddd78a7239e7501542312b6bbb6ffb73711299fe1a4863be292eb4a5a04a51f7";
+    const PLATFORM_URL = "https://alsayed2024nasser-lang.github.io/Math-review/";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyHSSq7PfAIE6Hj2rJzSZ-JpIRqHSkSB7OwldLUgQICf8gSr4RnyNslpiX7V-PN_qhM/exec";
+    const DRIVE_FOLDER_ID = "1L2i1vX4yAdtzA2dgypcS4mfnAR5qO0qD";
+    const CLOUD_MAX_FILE_BYTES = 25 * 1024 * 1024; // 25MB cloud upload via Apps Script/Drive
+    const LOCAL_MAX_FILE_BYTES = 12 * 1024 * 1024; // 12MB local IndexedDB fallback
+
+    const INITIAL_CODES = ["NASSER-101", "G4-101", "G4-102", "G4-103"];
+    const CURRICULUM = {
+      "الصف الأول الابتدائي": {},
+      "الصف الثاني الابتدائي": {},
+      "الصف الثالث الابتدائي": {},
+      "الصف الرابع الابتدائي": {
+        "الوحدة الأولى: القيمة المكانية": [
+          { q: "القيمة المكانية للرقم 7 في العدد 4,725,319 هي:", opts: ["مئات", "ألوف", "مئات الألوف", "ملايين"], ans: 2 },
+          { q: "المليار هو أصغر عدد مكون من كم رقم؟", opts: ["7 أرقام", "8 أرقام", "9 أرقام", "10 أرقام"], ans: 3 },
+          { q: "تقريب العدد 4,678 لأقرب مئة هو:", opts: ["4,600", "4,700", "5,000", "4,680"], ans: 1 }
+        ],
+        "الوحدة الثانية: الجمع والطرح": [
+          { q: "العنصر المحايد الجمعي هو:", opts: ["1", "0", "10", "لا شيء"], ans: 1 },
+          { q: "ناتج جمع 3,425 + 2,575 هو:", opts: ["5,900", "6,000", "5,990", "6,100"], ans: 1 }
+        ]
+      },
+      "الصف الخامس الابتدائي": {},
+      "الصف السادس الابتدائي": {}
+    };
+
+    const STORE = {
+      customCodes: "nas_math_custom_codes_v3",
+      usedCodes: "nas_math_used_codes_v3",
+      cloudCodes: "nas_math_cloud_codes_v3",
+      deviceId: "nas_math_device_id_v1",
+      sound: "nas_math_sound_v3",
+      liteCustom: "nas_math_lite_custom_v2",
+      liteDeleted: "nas_math_lite_deleted_v2",
+      editionLocks: "nas_math_edition_locks_v1",
+      disabledCodes: "nas_math_disabled_codes_v1"
+    };
+
+    const readStore = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
+    const writeStore = (k, v) => {
+      try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+      catch { return false; }
+    };
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      if (window.crypto && window.crypto.subtle) {
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const msg = Array.from(buf);
+      const bitLen = msg.length * 8;
+      msg.push(0x80);
+      while ((msg.length % 64) !== 56) msg.push(0);
+      for (let i = 7; i >= 0; i--) msg.push((bitLen / Math.pow(2, i * 8)) & 0xff);
+      for (let i = 0; i < msg.length; i += 64) {
+        const W = new Array(64);
+        for (let t = 0; t < 16; t++) {
+          W[t] = (msg[i+t*4]<<24)|(msg[i+t*4+1]<<16)|(msg[i+t*4+2]<<8)|msg[i+t*4+3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(7,W[t-15]) ^ rotr(18,W[t-15]) ^ (W[t-15]>>>3);
+          const s1 = rotr(17,W[t-2]) ^ rotr(19,W[t-2]) ^ (W[t-2]>>>10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(6,e)^rotr(11,e)^rotr(25,e);
+          const ch = (e&f)^((~e)&g);
+          const T1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+          const S0 = rotr(2,a)^rotr(13,a)^rotr(22,a);
+          const maj = (a&b)^(a&c)^(b&c);
+          const T2 = (S0 + maj) >>> 0;
+          h=g; g=f; f=e; e=(d+T1)>>>0; d=c; c=b; b=a; a=(T1+T2)>>>0;
+        }
+        H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h][idx]) >>> 0);
+      }
+      return H.map(v => v.toString(16).padStart(8, "0")).join("");
+    }
+
+    function getDeviceId() {
+      let id = localStorage.getItem(STORE.deviceId);
+      if (!id) {
+        id = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+        localStorage.setItem(STORE.deviceId, id);
+      }
+      return id;
+    }
+
+    let soundEnabled = readStore(STORE.sound, true);
+    let selectedGrade = "الصف الرابع الابتدائي";
+    let unlockedSession = null;
+    let quizState = null;
+    let audioCtx = null;
+    let pendingUploadData = null;
+
+    // مولد صوت WAV خفيف كبديل مضمون على متصفحات الموبايل عندما يكون AudioContext مقيداً
+    function makeClickWavDataUri(freqStart, freqEnd, durationSec, volume) {
+      const sampleRate = 22050;
+      const numSamples = Math.max(1, Math.floor(sampleRate * durationSec));
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / numSamples;
+        const freq = freqStart + (freqEnd - freqStart) * t;
+        const env = Math.sin(Math.PI * t) * volume;
+        const sample = Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * freq * (i / sampleRate)) * env));
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+      let bin = "";
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return "data:audio/wav;base64," + btoa(bin);
+    }
+
+    const WAV_CLICKS = {
+      click: makeClickWavDataUri(980, 320, 0.055, 0.55),
+      success: makeClickWavDataUri(560, 960, 0.15, 0.5),
+      lock: makeClickWavDataUri(310, 130, 0.14, 0.45)
+    };
+
+    function playFallbackWav(kind) {
+      try {
+        const srcUri = WAV_CLICKS[kind] || WAV_CLICKS.click;
+        const aud = new Audio(srcUri);
+        aud.volume = 0.7;
+        aud.play().catch(() => {});
+      } catch {}
+    }
+
+    // صوت نقرة ويب واضح ومسموع (Web Click / Pop + WAV fallback)
+    function playWebClick(kind = "click") {
+      if (!soundEnabled) return;
+      let playedWebAudio = false;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          if (audioCtx.state === "running") {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            if (kind === "success") {
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(560, now);
+              osc.frequency.exponentialRampToValueAtTime(920, now + 0.11);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.28, now + 0.012);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(now); osc.stop(now + 0.17);
+            } else if (kind === "lock") {
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(300, now);
+              osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(now); osc.stop(now + 0.15);
+            } else {
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(980, now);
+              osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.32, now + 0.005);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(now); osc.stop(now + 0.06);
+            }
+            playedWebAudio = true;
+          }
+        }
+      } catch {}
+      if (!playedWebAudio) playFallbackWav(kind);
+    }
+
+    async function callApi(params) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch(`${API_URL}?${qs}`, { method: "GET", cache: "no-store" });
+      return await res.json();
+    }
+
+    async function callApiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, folderId: DRIVE_FOLDER_ID })
+      });
+      return await res.json();
+    }
+
+    const IDB_NAME = "nas_math_platform_db_v1";
+    const IDB_STORE = "uploaded_files";
+    function openFilesDb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("no-idb"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutFile(record) {
+      try {
+        const db = await openFilesDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch { return false; }
+    }
+
+    async function idbGetFile(id) {
+      try {
+        const db = await openFilesDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch { return null; }
+    }
+
+    async function idbDeleteFile(id) {
+      try {
+        const db = await openFilesDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch { return false; }
+    }
+
+    function showAlert(id, text, type = "err") {
+      document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+    }
+
+    function shuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    function getFilesForGrade(grade) {
+      const deleted = readStore(STORE.liteDeleted, {});
+      const custom = readStore(STORE.liteCustom, {});
+      const list = Array.isArray(custom[grade]) ? custom[grade] : (custom[grade] ? [custom[grade]] : []);
+      const delIds = deleted[grade] || [];
+      return list.filter(item => !delIds.includes(item.id));
+    }
+
+    function isEditionLocked(grade, code) {
+      const locks = readStore(STORE.editionLocks, []);
+      const normCode = (code || "").trim().toUpperCase();
+      return locks.some(l => l.locked && l.grade === grade && (l.code === "*" || (normCode && l.code === normCode)));
+    }
+
+    function renderGradeTabs() {
+      const wrap = document.getElementById("gradeTabs");
+      wrap.innerHTML = "";
+      Object.keys(CURRICULUM).forEach(grade => {
+        const count = Object.keys(CURRICULUM[grade]).length;
+        const filesCount = getFilesForGrade(grade).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "grade-tab" + (grade === selectedGrade ? " active" : "");
+        const subLabel = count ? `${count} وحدات` : (filesCount ? `${filesCount} ملف مرفوع` : "قريباً");
+        btn.innerHTML = `${grade}<span class="badge">${subLabel}</span>`;
+        btn.onclick = () => {
+          playWebClick("click");
+          selectedGrade = grade;
+          if (unlockedSession && unlockedSession.grade !== grade) unlockedSession = null;
+          renderGradeTabs();
+          renderUnits();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderUnits() {
+      const unitsObj = CURRICULUM[selectedGrade] || {};
+      const unitNames = Object.keys(unitsObj);
+      const files = getFilesForGrade(selectedGrade);
+      const unitSection = document.getElementById("unitSection");
+      const loginWrap = document.getElementById("loginFormWrap");
+      const grid = document.getElementById("unitGrid");
+      const accessMsg = document.getElementById("studentAccessMsg");
+      accessMsg.innerHTML = "";
+
+      if (!unlockedSession || unlockedSession.grade !== selectedGrade) {
+        unitSection.classList.add("hidden");
+        loginWrap.classList.remove("hidden");
+        return;
+      }
+
+      loginWrap.classList.add("hidden");
+      unitSection.classList.remove("hidden");
+      const devId = getDeviceId();
+      const disabledMap = readStore(STORE.disabledCodes, {});
+      if (unlockedSession.code && disabledMap[unlockedSession.code]) {
+        unlockedSession = null;
+        unitSection.classList.add("hidden");
+        loginWrap.classList.remove("hidden");
+        playWebClick("lock");
+        showAlert("loginMsg", "⛔ تم إيقاف كود التفعيل الخاص بك من قِبل المعلم. اطلب كوداً جديداً.");
+        return;
+      }
+      const locked = isEditionLocked(selectedGrade, unlockedSession.code);
+      document.getElementById("unlockedInfo").textContent = `✅ مرحباً ${unlockedSession.student} — ${selectedGrade} (كود: ${unlockedSession.code || "—"})`;
+      document.getElementById("studentDeviceBadge").textContent = `📱 ${devId}`;
+      if (locked) {
+        accessMsg.innerHTML = `<div class="alert alert-err">🔒 تم قفل الإصدار لهذا الحساب/الصف من قِبل المعلم. تواصل مع أ/ السيد ناصر أحمد لفتح الإصدار.</div>`;
+      }
+      grid.innerHTML = "";
+
+      unitNames.forEach(name => {
+        const card = document.createElement("div");
+        card.className = "unit-card" + (locked ? " locked-card" : "");
+        card.innerHTML = `<h4>${locked ? "🔒" : "📘"} ${name}</h4><span>${locked ? "مقفل من المعلم" : `${unitsObj[name].length} أسئلة`}</span>`;
+        card.onclick = () => {
+          if (locked) { playWebClick("lock"); return; }
+          playWebClick("click");
+          launchQuiz(name, unitsObj[name]);
+        };
+        grid.appendChild(card);
+      });
+
+      if (unitNames.length) {
+        const allQ = unitNames.flatMap(u => unitsObj[u]);
+        const comp = document.createElement("div");
+        comp.className = "unit-card comprehensive" + (locked ? " locked-card" : "");
+        comp.innerHTML = `<h4>${locked ? "🔒" : "🌟"} الاختبار الشامل</h4><span>${locked ? "مقفل من المعلم" : `${allQ.length} سؤالاً`}</span>`;
+        comp.onclick = () => {
+          if (locked) { playWebClick("lock"); return; }
+          playWebClick("click");
+          launchQuiz("الاختبار الشامل", allQ);
+        };
+        grid.appendChild(comp);
+      }
+
+      files.forEach(entry => {
+        const lc = document.createElement("div");
+        lc.className = "unit-card lite-edition" + (locked ? " locked-card" : "");
+        const kindLabel = entry.kind === "html" ? "عرض محمي (HTML)" : (entry.fileName || "ملف مرفوع");
+        lc.innerHTML = `<h4>${locked ? "🔒" : "📄"} ${entry.title || "الإصدار البسيط"}</h4><span>${locked ? "مقفل من المعلم" : kindLabel}</span>`;
+        lc.onclick = () => {
+          if (locked) { playWebClick("lock"); return; }
+          playWebClick("click");
+          openUploadedEntry(entry);
+        };
+        grid.appendChild(lc);
+      });
+    }
+
+    function getLocalCodes() {
+      return Array.from(new Set([...INITIAL_CODES, ...readStore(STORE.customCodes, [])].map(c => c.trim().toUpperCase())));
+    }
+
+    async function activateRemoteOrLocal() {
+      playWebClick("click");
+      const student = document.getElementById("studentName").value.trim();
+      const group = document.getElementById("studentGroup").value.trim();
+      const code = document.getElementById("activationCode").value.trim().toUpperCase();
+      if (!student) { playWebClick("lock"); return showAlert("loginMsg", "اكتب الاسم الثلاثي أولاً."); }
+      if (!code) { playWebClick("lock"); return showAlert("loginMsg", "أدخل كود التفعيل."); }
+
+      if (isEditionLocked(selectedGrade, code)) {
+        playWebClick("lock");
+        return showAlert("loginMsg", "🔒 تم قفل الإصدار لهذا الكود/الصف من قِبل المعلم.");
+      }
+
+      const disabledMap = readStore(STORE.disabledCodes, {});
+      if (disabledMap[code]) {
+        playWebClick("lock");
+        return showAlert("loginMsg", "⛔ هذا الكود موقوف من قِبل المعلم. يرجى طلب كود جديد.");
+      }
+
+      const devId = getDeviceId();
+      try {
+        const data = await callApi({ action: "redeem", code, student, grade: selectedGrade, device_id: devId });
+        if (data && data.disabled) {
+          disabledMap[code] = { reason: "cloud", date: new Date().toLocaleString("ar-EG") };
+          writeStore(STORE.disabledCodes, disabledMap);
+          playWebClick("lock");
+          return showAlert("loginMsg", "⛔ هذا الكود موقوف من قِبل المعلم. يرجى طلب كود جديد.");
+        }
+        if (data && data.ok) {
+          unlockedSession = { student, group, code, grade: selectedGrade };
+          playWebClick("success");
+          renderUnits();
+          return;
+        }
+        if (data && data.message) {
+          playWebClick("lock");
+          return showAlert("loginMsg", data.message);
+        }
+      } catch {}
+
+      const usedMap = readStore(STORE.usedCodes, {});
+      if (!getLocalCodes().includes(code)) { playWebClick("lock"); return showAlert("loginMsg", "كود التفعيل غير صحيح."); }
+      // بعد إعادة التشغيل يُسمح بتفعيل الكود على جهاز جديد تلقائياً
+      usedMap[code] = { student, grade: selectedGrade, device_id: devId, date: new Date().toLocaleString("ar-EG") };
+      writeStore(STORE.usedCodes, usedMap);
+      unlockedSession = { student, group, code, grade: selectedGrade };
+      playWebClick("success");
+      renderUnits();
+    }
+
+    function launchQuiz(title, rawList) {
+      const questions = shuffle(rawList).map(item => {
+        const opts = shuffle(item.opts.map((t, i) => ({ t, ok: i === item.ans })));
+        return { q: item.q, opts: opts.map(o => o.t), ans: opts.findIndex(o => o.ok) };
+      });
+      quizState = { title, questions, index: 0, answers: {} };
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizState.questions[quizState.index];
+      const total = quizState.questions.length;
+      document.getElementById("quizMetaBadge").textContent = `${unlockedSession.student} • ${quizState.title}`;
+      document.getElementById("quizCounter").textContent = `السؤال ${quizState.index + 1} من ${total}`;
+      document.getElementById("progressBar").style.width = `${Math.round(((quizState.index + 1) / total) * 100)}%`;
+      document.getElementById("questionText").textContent = q.q;
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      ["أ", "ب", "ج", "د"].forEach((ltr, i) => {
+        if (q.opts[i] === undefined) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn" + (quizState.answers[quizState.index] === i ? " selected" : "");
+        btn.innerHTML = `<span class="opt-letter">${ltr}</span><span>${q.opts[i]}</span>`;
+        btn.onclick = () => { playWebClick("click"); quizState.answers[quizState.index] = i; renderQuestion(); };
+        list.appendChild(btn);
+      });
+    }
+
+    function finishQuiz() {
+      playWebClick("success");
+      const total = quizState.questions.length;
+      let correct = 0;
+      const review = document.getElementById("reviewList");
+      review.innerHTML = "";
+      quizState.questions.forEach((q, idx) => {
+        const ua = quizState.answers[idx];
+        const ok = ua === q.ans;
+        if (ok) correct++;
+        review.innerHTML += `<div class="review-item ${ok ? "ok" : "bad"}"><strong>${idx + 1}. ${q.q}</strong><br>إجابتك: ${ua !== undefined ? q.opts[ua] : "—"} | الصحيحة: ${q.opts[q.ans]}</div>`;
+      });
+      const pct = Math.round((correct / total) * 100);
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      document.getElementById("scoreCircle").style.setProperty("--pct", `${pct}%`);
+      document.getElementById("scoreCircle").setAttribute("data-label", `${pct}%`);
+      document.getElementById("resultStudentName").textContent = unlockedSession.student;
+      document.getElementById("gradeBadge").textContent = pct >= 85 ? "متفوق" : "جيد";
+      document.getElementById("resultMeta").textContent = `${selectedGrade} — ${quizState.title} (${correct}/${total})`;
+      const eligible = pct >= 85;
+      document.getElementById("certBanner").classList.toggle("hidden", !eligible);
+      document.getElementById("certificateBox").classList.toggle("hidden", !eligible);
+      document.getElementById("printCertBtn").classList.toggle("hidden", !eligible);
+      document.getElementById("uploadPhotoLabel").classList.toggle("hidden", !eligible);
+      if (eligible) {
+        document.getElementById("certStudentName").textContent = unlockedSession.student;
+        document.getElementById("certBodyText").textContent = `تقديراً لتفوقه في ${quizState.title} (${pct}%).`;
+      }
+    }
+
+    function openUploadedEntry(entry) {
+      const wm = document.getElementById("viewerWatermark");
+      wm.innerHTML = "";
+      for (let i = 0; i < 36; i++) {
+        const d = document.createElement("div");
+        d.className = "viewer-wm-item";
+        d.textContent = `${TEACHER_NAME} • للعرض فقط`;
+        wm.appendChild(d);
+      }
+      document.getElementById("viewerTitle").textContent = `📄 ${entry.title || "الإصدار البسيط"}`;
+      const iframe = document.getElementById("liteViewerIframe");
+      if (entry.kind === "html") {
+        iframe.removeAttribute("src");
+        iframe.srcdoc = entry.html || "";
+      } else if (entry.cloudUrl) {
+        iframe.removeAttribute("srcdoc");
+        iframe.src = entry.cloudUrl;
+      } else if (entry.dataUrl) {
+        iframe.removeAttribute("srcdoc");
+        iframe.src = entry.dataUrl;
+      } else if (entry.id) {
+        idbGetFile(entry.id).then(rec => {
+          if (rec && rec.dataUrl) {
+            iframe.removeAttribute("srcdoc");
+            iframe.src = rec.dataUrl;
+          }
+        });
+      }
+      document.getElementById("liteViewerOverlay").classList.remove("hidden");
+    }
+
+    async function syncCloudCodes() {
+      try {
+        const data = await callApi({ action: "list" });
+        if (Array.isArray(data.rows)) {
+          writeStore(STORE.cloudCodes, data.rows);
+          renderAdminCodesTable();
+          showAlert("adminMsg", `تمت مزامنة ${data.rows.length} كود من Google Sheets.`, "ok");
+          return;
+        }
+      } catch {}
+      renderAdminCodesTable();
+      showAlert("adminMsg", "تم عرض السجل المحلي (تأكد من دعم action=list في Apps Script).", "info");
+    }
+
+    async function setCodeStatus(code, disabled) {
+      const norm = (code || "").trim().toUpperCase();
+      if (!norm) {
+        playWebClick("lock");
+        return showAlert("adminMsg", "أدخل أو اختر كود الطالب أولاً.");
+      }
+      const disabledMap = readStore(STORE.disabledCodes, {});
+      const usedMap = readStore(STORE.usedCodes, {});
+
+      if (disabled) {
+        disabledMap[norm] = { date: new Date().toLocaleString("ar-EG") };
+        playWebClick("lock");
+      } else {
+        delete disabledMap[norm];
+        // فك ربط الجهاز القديم ليتمكن الطالب من التفعيل على جهاز جديد
+        delete usedMap[norm];
+        writeStore(STORE.usedCodes, usedMap);
+        playWebClick("success");
+      }
+      writeStore(STORE.disabledCodes, disabledMap);
+
+      // تحديث السحابة (Google Sheets / Apps Script) إن أمكن
+      try {
+        await callApi({
+          action: disabled ? "disableCode" : "enableCode",
+          code: norm,
+          reset_device: disabled ? "0" : "1"
+        });
+      } catch {}
+
+      const cloudRows = readStore(STORE.cloudCodes, []);
+      if (cloudRows.length) {
+        const updated = cloudRows.map(r => {
+          if ((r.code || "").toUpperCase() !== norm) return r;
+          return disabled
+            ? { ...r, status: "disabled" }
+            : { ...r, status: "unused", device_id: "" };
+        });
+        writeStore(STORE.cloudCodes, updated);
+      }
+
+      if (unlockedSession && unlockedSession.code === norm && disabled) {
+        unlockedSession = null;
+        renderUnits();
+      }
+
+      renderAdminCodesTable();
+      showAlert(
+        "adminMsg",
+        disabled
+          ? `⛔ تم إيقاف الكود ${norm} — لن يعمل ولن يقبل التفعيل حتى يُستبدل بكود جديد.`
+          : `✅ تم تشغيل الكود ${norm} وفك ربط الجهاز القديم ليتمكن الطالب من التفعيل على جهاز جديد.`,
+        disabled ? "err" : "ok"
+      );
+    }
+
+    function renderAdminCodesTable() {
+      const disabledMap = readStore(STORE.disabledCodes, {});
+      const cloudRows = readStore(STORE.cloudCodes, []);
+      const tbody = document.getElementById("adminCodesTable");
+
+      const buildRow = (code, student, deviceId, rawStatus) => {
+        const isDisabled = Boolean(disabledMap[code]) || rawStatus === "disabled";
+        const statusBadge = isDisabled
+          ? `<span class="pill-tag pill-disabled">موقوف</span>`
+          : `<span class="pill-tag pill-active">${rawStatus || "نشط"}</span>`;
+        const esc = code.replace(/'/g, "\'");
+        const escSt = (student || "").replace(/'/g, "\'");
+        return `<tr>
+          <td><strong>${code}</strong></td>
+          <td>${statusBadge}</td>
+          <td>${student || "—"}</td>
+          <td style="direction:ltr;text-align:right;">${isDisabled ? "—" : (deviceId || "غير مربوط")}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${isDisabled
+              ? `<button class="btn btn-primary btn-sm" onclick="toggleCodeStatus('${esc}', false)">✅ تشغيل</button>`
+              : `<button class="btn btn-danger btn-sm" onclick="toggleCodeStatus('${esc}', true)">⛔ إيقاف</button>`
+            }
+            <button class="btn btn-outline btn-sm" onclick="fillWa('${escSt}','${esc}')">📲 واتساب</button>
+          </td>
+        </tr>`;
+      };
+
+      if (cloudRows.length) {
+        tbody.innerHTML = cloudRows.map(r => buildRow(
+          (r.code || "").toUpperCase(),
+          r.student || "",
+          r.device_id || "",
+          r.status || "unused"
+        )).join("");
+        return;
+      }
+      const usedMap = readStore(STORE.usedCodes, {});
+      tbody.innerHTML = getLocalCodes().map(c => {
+        const u = usedMap[c];
+        return buildRow(c, u ? u.student : "", u ? u.device_id : "", u ? "used" : "unused");
+      }).join("");
+    }
+
+    window.toggleCodeStatus = (code, disabled) => setCodeStatus(code, disabled);
+
+    window.fillWa = (student, code) => {
+      playWebClick("click");
+      document.getElementById("waStudentInput").value = student;
+      document.getElementById("waCodeInput").value = code;
+      document.getElementById("manageCodeInput").value = code;
+    };
+
+    const adminAuthModal = document.getElementById("adminAuthModal");
+    const adminPassInput = document.getElementById("adminPassInput");
+    const adminAuthError = document.getElementById("adminAuthError");
+
+    function populateGradeSelects() {
+      const opts = Object.keys(CURRICULUM).map(g => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("liteGradeSelect").innerHTML = opts;
+      document.getElementById("accessGradeSelect").innerHTML = opts;
+    }
+
+    document.getElementById("openAdminBtn").onclick = () => {
+      playWebClick("click");
+      adminPassInput.value = "";
+      adminAuthError.classList.add("hidden");
+      adminAuthModal.classList.remove("hidden");
+      adminPassInput.focus();
+    };
+    document.getElementById("cancelAdminAuthBtn").onclick = () => {
+      playWebClick("click");
+      adminPassInput.value = "";
+      adminAuthModal.classList.add("hidden");
+    };
+    document.getElementById("adminAuthForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const enteredHash = await sha256Hex(adminPassInput.value.trim());
+      adminPassInput.value = "";
+      if (enteredHash !== ADMIN_PASS_SHA256) {
+        playWebClick("lock");
+        adminAuthError.classList.remove("hidden");
+        adminPassInput.focus();
+        return;
+      }
+      playWebClick("success");
+      adminAuthModal.classList.add("hidden");
+      document.getElementById("adminScreen").classList.remove("hidden");
+      populateGradeSelects();
+      syncCloudCodes();
+      renderAdminLiteTable();
+      renderAdminAccessTable();
+    };
+
+    document.getElementById("closeAdminBtn").onclick = () => { playWebClick("click"); document.getElementById("adminScreen").classList.add("hidden"); };
+    document.getElementById("syncCloudBtn").onclick = () => { playWebClick("click"); syncCloudCodes(); };
+    document.getElementById("sendWaCodeBtn").onclick = () => {
+      playWebClick("click");
+      let phone = document.getElementById("waPhoneInput").value.trim().replace(/\D/g, "");
+      if (phone.startsWith("01") && phone.length === 11) phone = "2" + phone;
+      const st = document.getElementById("waStudentInput").value.trim() || "طالبنا المتميز";
+      const cd = document.getElementById("waCodeInput").value.trim().toUpperCase();
+      if (!cd) { playWebClick("lock"); return showAlert("adminMsg", "أدخل الكود أولاً."); }
+      const msg = `مرحباً ${st} 👋\nكود تفعيل منصة ${TEACHER_NAME} هو: *${cd}*\nرابط المنصة: ${PLATFORM_URL}`;
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    };
+    document.getElementById("addBulkCodesBtn").onclick = async () => {
+      playWebClick("click");
+      const codes = document.getElementById("bulkCodesInput").value.split(/[\n,،]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (!codes.length) return;
+      const existing = readStore(STORE.customCodes, []);
+      writeStore(STORE.customCodes, Array.from(new Set([...existing, ...codes])));
+      try { await callApi({ action: "addCodes", codes: codes.join(","), grade: selectedGrade }); } catch {}
+      document.getElementById("bulkCodesInput").value = "";
+      playWebClick("success");
+      syncCloudCodes();
+    };
+    document.getElementById("resetUsedBtn").onclick = () => { playWebClick("lock"); writeStore(STORE.usedCodes, {}); renderAdminCodesTable(); };
+    document.getElementById("disableCodeBtn").onclick = () => setCodeStatus(document.getElementById("manageCodeInput").value, true);
+    document.getElementById("enableCodeBtn").onclick = () => setCodeStatus(document.getElementById("manageCodeInput").value, false);
+
+    function setAdminTab(tab) {
+      playWebClick("click");
+      document.getElementById("tabCodesBtn").classList.toggle("active", tab === "codes");
+      document.getElementById("tabLiteBtn").classList.toggle("active", tab === "lite");
+      document.getElementById("tabAccessBtn").classList.toggle("active", tab === "access");
+      document.getElementById("adminTabCodes").classList.toggle("hidden", tab !== "codes");
+      document.getElementById("adminTabLite").classList.toggle("hidden", tab !== "lite");
+      document.getElementById("adminTabAccess").classList.toggle("hidden", tab !== "access");
+      populateGradeSelects();
+      if (tab === "lite") renderAdminLiteTable();
+      if (tab === "access") renderAdminAccessTable();
+    }
+    document.getElementById("tabCodesBtn").onclick = () => setAdminTab("codes");
+    document.getElementById("tabLiteBtn").onclick = () => setAdminTab("lite");
+    document.getElementById("tabAccessBtn").onclick = () => setAdminTab("access");
+
+    document.getElementById("liteFileInput").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingUploadData = null;
+      const isHtml = f.type === "text/html" || /\.html?$/i.test(f.name);
+      if (isHtml) {
+        const r = new FileReader();
+        r.onload = ev => { document.getElementById("liteHtmlInput").value = ev.target.result; };
+        r.readAsText(f, "utf-8");
+      } else {
+        if (f.size > CLOUD_MAX_FILE_BYTES) {
+          playWebClick("lock");
+          showAlert("liteAdminMsg", "حجم الملف يتجاوز الحد الأقصى المسموح (25MB).", "err");
+          return;
+        }
+        const r = new FileReader();
+        r.onload = ev => {
+          const dataUrl = ev.target.result;
+          const base64 = String(dataUrl).split(",")[1] || "";
+          pendingUploadData = {
+            kind: "file",
+            fileName: f.name,
+            size: f.size,
+            mime: f.type || "application/octet-stream",
+            dataUrl,
+            base64,
+            saveLocalIdb: f.size <= LOCAL_MAX_FILE_BYTES
+          };
+          if (!document.getElementById("liteTitleInput").value.trim()) {
+            document.getElementById("liteTitleInput").value = f.name;
+          }
+          const sizeMb = (f.size / (1024 * 1024)).toFixed(2);
+          showAlert("liteAdminMsg", `تم تجهيز الملف: ${f.name} (${sizeMb} MB) — اضغط حفظ ورفع سحابياً.`, "info");
+        };
+        r.readAsDataURL(f);
+      }
+    });
+
+    document.getElementById("saveLiteBtn").onclick = async () => {
+      const grade = document.getElementById("liteGradeSelect").value;
+      const title = document.getElementById("liteTitleInput").value.trim() || "الإصدار البسيط";
+      const html = document.getElementById("liteHtmlInput").value.trim();
+
+      let entry = null;
+      let uploadPayload = null;
+      if (pendingUploadData) {
+        const id = "F-" + Date.now();
+        entry = {
+          id,
+          title,
+          kind: pendingUploadData.kind,
+          fileName: pendingUploadData.fileName,
+          mime: pendingUploadData.mime,
+          size: pendingUploadData.size || 0,
+          cloudUrl: ""
+        };
+        if (pendingUploadData.saveLocalIdb && pendingUploadData.dataUrl) {
+          await idbPutFile({ id, dataUrl: pendingUploadData.dataUrl, mime: pendingUploadData.mime });
+        }
+        uploadPayload = {
+          action: "uploadFile",
+          id,
+          grade,
+          title,
+          fileName: pendingUploadData.fileName,
+          mime: pendingUploadData.mime,
+          base64: pendingUploadData.base64
+        };
+      } else if (html) {
+        const id = "H-" + Date.now();
+        entry = { id, title, kind: "html", html };
+        uploadPayload = { action: "saveLiteHtml", id, grade, title, html };
+      } else {
+        playWebClick("lock");
+        return showAlert("liteAdminMsg", "أرفق ملفاً أو الصق كود HTML أولاً.", "err");
+      }
+
+      let cloudSaved = false;
+      if (uploadPayload) {
+        try {
+          showAlert("liteAdminMsg", "⏳ جاري الرفع السحابي إلى Google Drive...", "info");
+          const res = await callApiPost(uploadPayload);
+          if (res && res.ok) {
+            cloudSaved = true;
+            if (res.url) entry.cloudUrl = res.url;
+          }
+        } catch {}
+      }
+
+      const custom = readStore(STORE.liteCustom, {});
+      const arr = Array.isArray(custom[grade]) ? custom[grade] : (custom[grade] ? [custom[grade]] : []);
+      arr.push(entry);
+      custom[grade] = arr;
+      writeStore(STORE.liteCustom, custom);
+
+      pendingUploadData = null;
+      document.getElementById("liteHtmlInput").value = "";
+      document.getElementById("liteFileInput").value = "";
+      playWebClick("success");
+      showAlert(
+        "liteAdminMsg",
+        cloudSaved
+          ? `☁️ تم رفع وحفظ "${title}" سحابياً في Google Drive لـ ${grade}.`
+          : `💾 تم حفظ "${title}" محلياً (تحقق من دعم uploadFile في Apps Script للظهور بكل الأجهزة).`,
+        cloudSaved ? "ok" : "info"
+      );
+      renderAdminLiteTable();
+      renderGradeTabs();
+      renderUnits();
+    };
+
+    async function syncCloudFiles() {
+      playWebClick("click");
+      try {
+        const data = await callApi({ action: "listFiles", folderId: DRIVE_FOLDER_ID });
+        if (data && Array.isArray(data.files)) {
+          const custom = readStore(STORE.liteCustom, {});
+          data.files.forEach(f => {
+            const g = f.grade || selectedGrade;
+            const arr = Array.isArray(custom[g]) ? custom[g] : [];
+            if (!arr.some(x => x.id === f.id || (f.url && x.cloudUrl === f.url))) {
+              arr.push({
+                id: f.id || ("CF-" + Date.now()),
+                title: f.title || f.name || "ملف سحابي",
+                kind: "file",
+                fileName: f.name || "file",
+                cloudUrl: f.url || ""
+              });
+              custom[g] = arr;
+            }
+          });
+          writeStore(STORE.liteCustom, custom);
+          renderAdminLiteTable();
+          renderGradeTabs();
+          renderUnits();
+          showAlert("liteAdminMsg", `☁️ تمت مزامنة ${data.files.length} ملف من Google Drive.`, "ok");
+          return;
+        }
+      } catch {}
+      showAlert("liteAdminMsg", "تعذر جلب قائمة الملفات السحابية (راجع صلاحيات Apps Script).", "info");
+    }
+
+    async function syncCloudLocks() {
+      playWebClick("click");
+      try {
+        const data = await callApi({ action: "listLocks" });
+        if (data && Array.isArray(data.locks)) {
+          writeStore(STORE.editionLocks, data.locks);
+          renderAdminAccessTable();
+          renderUnits();
+          showAlert("accessAdminMsg", `☁️ تمت مزامنة ${data.locks.length} قاعدة قفل/فتح سحابياً.`, "ok");
+          return;
+        }
+      } catch {}
+      showAlert("accessAdminMsg", "تم عرض قيود القفل المحلية.", "info");
+    }
+
+    function renderAdminLiteTable() {
+      const custom = readStore(STORE.liteCustom, {});
+      const rows = [];
+      Object.keys(custom).forEach(g => {
+        const arr = Array.isArray(custom[g]) ? custom[g] : (custom[g] ? [custom[g]] : []);
+        arr.forEach(item => {
+          rows.push(`<tr>
+            <td>${g}</td>
+            <td><strong>${item.title}</strong> <span style="color:var(--muted);">(${item.kind === "html" ? "HTML" : (item.fileName || "ملف")})</span></td>
+            <td><button class="btn btn-danger btn-sm" onclick="delLite('${g.replace(/'/g, "\\'")}','${item.id || ""}')">حذف</button></td>
+          </tr>`);
+        });
+      });
+      document.getElementById("adminLiteTable").innerHTML = rows.join("") || `<tr><td colspan="3" style="text-align:center;">لا يوجد ملفات محفوظة</td></tr>`;
+    }
+
+    window.delLite = async (g, id) => {
+      playWebClick("lock");
+      const custom = readStore(STORE.liteCustom, {});
+      const arr = Array.isArray(custom[g]) ? custom[g] : (custom[g] ? [custom[g]] : []);
+      custom[g] = id ? arr.filter(item => item.id !== id) : [];
+      writeStore(STORE.liteCustom, custom);
+      if (id) await idbDeleteFile(id);
+      try { await callApiPost({ action: "deleteFile", id, grade: g }); } catch {}
+      renderAdminLiteTable();
+      renderGradeTabs();
+      renderUnits();
+    };
+    document.getElementById("syncCloudFilesBtn").onclick = syncCloudFiles;
+    document.getElementById("syncCloudLocksBtn").onclick = syncCloudLocks;
+
+    async function setEditionAccess(locked) {
+      playWebClick(locked ? "lock" : "success");
+      const grade = document.getElementById("accessGradeSelect").value;
+      const code = (document.getElementById("accessCodeInput").value.trim() || "*").toUpperCase();
+      const student = document.getElementById("accessStudentInput").value.trim() || "—";
+      let locks = readStore(STORE.editionLocks, []);
+      locks = locks.filter(l => !(l.grade === grade && l.code === code));
+      if (locked) {
+        locks.push({ grade, code, student, locked: true, updatedAt: new Date().toLocaleString("ar-EG") });
+      }
+      writeStore(STORE.editionLocks, locks);
+      try {
+        await callApiPost({
+          action: locked ? "lockEdition" : "unlockEdition",
+          grade,
+          code,
+          student,
+          locked
+        });
+      } catch {}
+      showAlert("accessAdminMsg", locked ? `تم قفل الإصدار (${code}) في ${grade}.` : `تم فتح الإصدار (${code}) في ${grade}.`, "ok");
+      renderAdminAccessTable();
+      renderUnits();
+    }
+
+    document.getElementById("lockEditionBtn").onclick = () => setEditionAccess(true);
+    document.getElementById("unlockEditionBtn").onclick = () => setEditionAccess(false);
+
+    function renderAdminAccessTable() {
+      const locks = readStore(STORE.editionLocks, []).filter(l => l.locked);
+      const tbody = document.getElementById("adminAccessTable");
+      tbody.innerHTML = locks.length ? locks.map(l => `<tr>
+        <td>${l.grade}</td>
+        <td><strong>${l.code === "*" ? "كل طلاب الصف (*)" : l.code}</strong></td>
+        <td>${l.student}</td>
+        <td><span class="pill-tag pill-locked">مقفل</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="unlockRule('${l.grade.replace(/'/g, "\\'")}','${l.code.replace(/'/g, "\\'")}')">🔓 فتح</button></td>
+      </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;">لا توجد قيود قفل حالياً</td></tr>`;
+    }
+
+    window.unlockRule = (grade, code) => {
+      playWebClick("success");
+      const locks = readStore(STORE.editionLocks, []).filter(l => !(l.grade === grade && l.code === code));
+      writeStore(STORE.editionLocks, locks);
+      renderAdminAccessTable();
+      renderUnits();
+    };
+
+    document.getElementById("studentPhotoInput").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { const img = document.getElementById("certPhotoImg"); img.src = ev.target.result; img.classList.remove("hidden"); document.getElementById("certPhotoPlaceholder").classList.add("hidden"); };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("soundToggleBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      writeStore(STORE.sound, soundEnabled);
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 الصوت مفعل" : "🔇 الصوت مكتوم";
+      if (soundEnabled) playWebClick("click");
+    };
+    document.getElementById("startQuizBtn").onclick = activateRemoteOrLocal;
+    document.getElementById("changeStudentBtn").onclick = () => { playWebClick("click"); unlockedSession = null; renderUnits(); };
+    document.getElementById("closeViewerBtn").onclick = () => { playWebClick("click"); document.getElementById("liteViewerOverlay").classList.add("hidden"); };
+    document.getElementById("prevBtn").onclick = () => { if (quizState.index > 0) { playWebClick("click"); quizState.index--; renderQuestion(); } };
+    document.getElementById("nextBtn").onclick = () => { if (quizState.index < quizState.questions.length - 1) { playWebClick("click"); quizState.index++; renderQuestion(); } };
+    document.getElementById("finishBtn").onclick = finishQuiz;
+    document.getElementById("backHomeBtn").onclick = () => { playWebClick("click"); document.getElementById("resultScreen").classList.add("hidden"); document.getElementById("homeScreen").classList.remove("hidden"); renderUnits(); };
+
+    const waUrl = `https://wa.me/${WHATSAPP_INTL}?text=${encodeURIComponent("السلام عليكم، أطلب كود تفعيل لاختبار الرياضيات.")}`;
+    document.getElementById("waHeaderBtn").href = waUrl;
+    document.getElementById("waRequestBtn").href = waUrl;
+
+    document.addEventListener("pointerdown", (ev) => {
+      const target = ev.target && ev.target.closest ? ev.target.closest("button, .grade-tab, .unit-card, .opt-btn, .admin-tab-btn, a.btn") : null;
+      if (!target) return;
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      playWebClick("click");
+    }, { passive: true });
+
+    renderGradeTabs();
+    renderUnits();
+  </script>
+</body>
+</html>
