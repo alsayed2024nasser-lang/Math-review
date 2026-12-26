@@ -1,4 +1,4 @@
-const CACHE_NAME = 'math-review-v1';
+const CACHE_NAME = 'math-review-v2';
 const ASSETS = [
   './',
   './index.html',
