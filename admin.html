@@ -25,10 +25,7 @@
       color: var(--text);
       padding: 16px;
     }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .container { max-width: 780px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -48,18 +45,9 @@
       font-size: 15px;
       margin-bottom: 16px;
     }
-    .brand-sub {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 18px;
-    }
+    .brand-sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
     .field { margin-bottom: 14px; }
-    label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
     select, input[type="text"], textarea {
       width: 100%;
       border: 1px solid var(--border);
@@ -95,12 +83,18 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary {
-      background: var(--blue);
-      color: #fff;
-      width: 100%;
-    }
+    .btn-primary { background: var(--blue); color: #fff; width: 100%; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-edit {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      margin-left: 6px;
+      cursor: pointer;
+    }
     .btn-danger {
       background: var(--danger-bg);
       color: var(--danger);
@@ -108,6 +102,7 @@
       padding: 6px 12px;
       font-size: 12px;
       border-radius: 8px;
+      cursor: pointer;
     }
     .btn-view {
       background: #eff6ff;
@@ -117,6 +112,7 @@
       font-size: 12px;
       border-radius: 8px;
       margin-left: 6px;
+      cursor: pointer;
     }
     .status {
       margin-top: 12px;
@@ -127,30 +123,11 @@
     }
     .status.ok { display: block; background: var(--ok-bg); color: var(--ok); }
     .status.err { display: block; background: var(--danger-bg); color: var(--danger); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-      font-size: 13px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 10px;
-      text-align: right;
-      vertical-align: middle;
-    }
-    th {
-      background: #f1f5f9;
-      color: var(--navy);
-      font-weight: 700;
-    }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: right; vertical-align: middle; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
     .actions { white-space: nowrap; }
-    .config-note {
-      margin-top: 16px;
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-    }
+    .config-note { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
 </head>
 <body>
@@ -214,8 +191,7 @@
   </div>
 
   <script>
-    // ضع هنا رابط Web App URL الخاص بـ Apps Script (الذي ينتهي بـ /exec)
-    const API_URL = "PUT_YOUR_WEB_APP_URL_HERE";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzwOH0kWe2hKrgrYkHdCWtM-qQxdNjxjJoQAVZyLUQ1VTFjaCGpDQI1K9mvgWSJc_DB/exec";
 
     const statusBox = document.getElementById("statusBox");
     const versionsBody = document.getElementById("versionsBody");
@@ -261,6 +237,7 @@
           <td>${escapeHtml(item.title || "الإصدار البسيط")}</td>
           <td class="actions">
             <button class="btn-view" type="button" onclick="previewHtml(${item.row})">عرض</button>
+            <button class="btn-edit" type="button" onclick="editVersion(${item.row})">تعديل</button>
             <button class="btn-danger" type="button" onclick="deleteVersion(${item.row})">حذف</button>
           </td>
         </tr>
@@ -279,6 +256,33 @@
       win.document.open();
       win.document.write(found.html || "");
       win.document.close();
+    }
+
+    async function editVersion(row) {
+      const found = (window.__SIMPLE_ITEMS__ || []).find((x) => Number(x.row) === Number(row));
+      if (!found) return;
+      const newTitle = prompt("تعديل عنوان الإصدار:", found.title || "");
+      if (newTitle === null || !newTitle.trim()) return;
+      const newGrade = prompt("تعديل الصف الدراسي:", found.grade || "");
+      if (newGrade === null || !newGrade.trim()) return;
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "edit",
+            row: Number(row),
+            grade: newGrade.trim(),
+            title: newTitle.trim()
+          })
+        });
+        showStatus("تم إرسال التعديل، جاري التحديث...", "ok");
+        setTimeout(loadVersions, 1200);
+      } catch (err) {
+        showStatus("تعذر إرسال التعديل.", "err");
+      }
     }
 
     async function saveVersion() {
