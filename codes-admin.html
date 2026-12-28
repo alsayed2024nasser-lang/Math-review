@@ -150,7 +150,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- بطاقة إضافة / تعديل كود -->
     <div class="card">
       <div class="header-bar">
         <div class="badge">🔑 إدارة الأكواد الموحدة والفردية</div>
@@ -215,7 +214,6 @@
       <div id="statusBox" class="status"></div>
     </div>
 
-    <!-- بطاقة جدول الأكواد -->
     <div class="card">
       <div class="header-bar">
         <strong>📋 الأكواد المسجلة فعلياً على السحابة</strong>
@@ -241,13 +239,12 @@
       </div>
 
       <div class="footer-note">
-        يتم التخزين عبر Google Apps Script في ورقة <b>AccessCodes</b> داخل MathCodes • أ/ السيد ناصر أحمد
+        يتم التخزين عبر Google Apps Script في ورقة <b>Codes</b> داخل ملف البيانات • أ/ السيد ناصر أحمد
       </div>
     </div>
   </div>
 
   <script>
-    // ضع هنا رابط Google Apps Script المخصص للأكواد (أو نفس رابطك بعد تحديث الكود الخلفي)
     const CODES_API_URL = "https://script.google.com/macros/s/AKfycbzwOH0kWe2hKrgrYkHdCWtM-qQxdNjxjJoQAVZyLUQ1VTFjaCGpDQI1K9mvgWSJc_DB/exec";
 
     const statusBox = document.getElementById("statusBox");
@@ -300,5 +297,167 @@
       document.getElementById("statusSelect").value = "active";
       document.getElementById("noteInput").value = "";
       saveBtn.textContent = "💾 حفظ ومزامنة الكود";
-      cancelEditBtn.style.display =
-    
+      cancelEditBtn.style.display = "none";
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(CODES_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("رد غير صالح من الخادم: " + text.slice(0, 120));
+      }
+    }
+
+    async function loadCodes(showMsg = false) {
+      syncBtn.disabled = true;
+      if (showMsg) showStatus("جاري المزامنة من السحابة...", "info");
+      try {
+        const url = `${CODES_API_URL}?action=listCodes&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "تعذر قراءة الأكواد من الخادم.");
+        }
+        allCodes = Array.isArray(data.items) ? data.items : (Array.isArray(data.rows) ? data.rows : []);
+        renderTable();
+        if (showMsg) showStatus(`تمت المزامنة بنجاح (${allCodes.length} كود).`, "ok");
+      } catch (err) {
+        codesBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#dc2626;">تعذر التحميل: ${escapeHtml(err.message)}</td></tr>`;
+        countBadge.textContent = "0 كود";
+        showStatus("خطأ في المزامنة: " + err.message, "err");
+      } finally {
+        syncBtn.disabled = false;
+      }
+    }
+
+    function renderTable() {
+      countBadge.textContent = `${allCodes.length} كود`;
+      if (!allCodes.length) {
+        codesBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">لا توجد أكواد مسجلة حالياً.</td></tr>`;
+        return;
+      }
+
+      codesBody.innerHTML = allCodes.map(item => {
+        const code = normalizeCode(item.code);
+        const isSingle = String(item.code_type || "").toLowerCase() === "single";
+        const isActive = String(item.status || "").toLowerCase() === "active";
+        const noteText = item.note || item.student || "";
+
+        return `
+          <tr>
+            <td class="code-cell">${escapeHtml(code)}</td>
+            <td>${escapeHtml(item.grade || "-")}</td>
+            <td><span class="pill ${isSingle ? "pill-single" : "pill-shared"}">${isSingle ? "فردي" : "موحد"}</span></td>
+            <td><span class="pill ${isActive ? "pill-active" : "pill-locked"}">${isActive ? "مفتوح" : "مغلق"}</span></td>
+            <td>${escapeHtml(noteText || "-")}</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-ghost btn-sm" type="button" onclick="startEdit('${escapeHtml(code)}')">تعديل</button>
+                <button class="btn ${isActive ? "btn-warn" : "btn-ok"} btn-sm" type="button" onclick="toggleStatus('${escapeHtml(code)}', '${isActive ? "locked" : "active"}')">
+                  ${isActive ? "قفل" : "فتح"}
+                </button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="deleteCode('${escapeHtml(code)}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function startEdit(code) {
+      const item = allCodes.find(x => normalizeCode(x.code) === normalizeCode(code));
+      if (!item) return;
+      editingCodeOriginal = normalizeCode(item.code);
+      document.getElementById("codeInput").value = editingCodeOriginal;
+      document.getElementById("codeInput").disabled = true;
+      document.getElementById("gradeSelect").value = item.grade || "الصف السادس الابتدائي";
+      document.getElementById("typeSelect").value = item.code_type === "single" ? "single" : "shared";
+      document.getElementById("statusSelect").value = item.status === "locked" ? "locked" : "active";
+      document.getElementById("noteInput").value = item.note || item.student || "";
+      saveBtn.textContent = "💾 تحديث الكود";
+      cancelEditBtn.style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function saveCode() {
+      const code = normalizeCode(editingCodeOriginal || document.getElementById("codeInput").value);
+      if (!code || code.length < 3) {
+        showStatus("أدخل كوداً صحيحاً (3 أحرف أو أرقام على الأقل).", "err");
+        return;
+      }
+
+      const payload = {
+        action: editingCodeOriginal ? "updateCode" : "saveCode",
+        code: code,
+        grade: document.getElementById("gradeSelect").value,
+        code_type: document.getElementById("typeSelect").value,
+        status: document.getElementById("statusSelect").value,
+        note: document.getElementById("noteInput").value.trim(),
+        student: document.getElementById("noteInput").value.trim()
+      };
+
+      saveBtn.disabled = true;
+      showStatus("جاري حفظ الكود وتأكيده على السحابة...", "info");
+      try {
+        const data = await apiPost(payload);
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "فشل حفظ الكود.");
+        }
+        resetForm();
+        await loadCodes(false);
+        showStatus(`تم حفظ الكود ${code} ومزامنته بنجاح.`, "ok");
+      } catch (err) {
+        showStatus("خطأ أثناء الحفظ: " + err.message, "err");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function toggleStatus(code, newStatus) {
+      showStatus(`جاري تحديث حالة الكود ${code}...`, "info");
+      try {
+        const data = await apiPost({
+          action: "setCodeStatus",
+          code: normalizeCode(code),
+          status: newStatus,
+          reset_device: newStatus === "active" ? "1" : "0"
+        });
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "تعذر تحديث الحالة.");
+        }
+        await loadCodes(false);
+        showStatus(`تم ${newStatus === "active" ? "فتح" : "قفل"} الكود ${code}.`, "ok");
+      } catch (err) {
+        showStatus("خطأ: " + err.message, "err");
+      }
+    }
+
+    async function deleteCode(code) {
+      if (!confirm(`هل تريد حذف الكود ${code} نهائياً؟`)) return;
+      showStatus(`جاري حذف الكود ${code}...`, "info");
+      try {
+        const data = await apiPost({
+          action: "deleteCode",
+          code: normalizeCode(code)
+        });
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "تعذر حذف الكود.");
+        }
+        await loadCodes(false);
+        showStatus(`تم حذف الكود ${code} بنجاح.`, "ok");
+      } catch (err) {
+        showStatus("خطأ: " + err.message, "err");
+      }
+    }
+
+    loadCodes(false);
+  </script>
+</body>
+</html>
