@@ -458,6 +458,87 @@
     }
 
     loadCodes(false);
-  </script>
+  </script> 
+  <!-- ربط تعديل وحذف الأكواد بالسحابة + المحلي (إضافة بدون حذف) -->
+<script>
+(() => {
+  'use strict';
+
+  // ضع رابط Google Apps Script Web App أو Supabase Function هنا:
+  const CLOUD_ENDPOINT = ''; // مثال: https://script.google.com/macros/s/XXXX/exec
+
+  const getEndpoint = () => {
+    return CLOUD_ENDPOINT
+      || window.CLOUD_ENDPOINT
+      || window.CODES_API_URL
+      || '';
+  };
+
+  async function syncRemote(action, payload) {
+    const url = getEndpoint();
+    if (!url) {
+      return { ok: false, localOnly: true, message: 'تم التنفيذ محلياً فقط — ضع رابط السحابة في CLOUD_ENDPOINT للربط الفعلي.' };
+    }
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!res.ok) throw new Error('HTTP_' + res.status);
+      const data = await res.json().catch(() => ({}));
+      const ok = data.ok !== false && data.success !== false;
+      return {
+        ok,
+        message: data.message || (ok ? 'تمت المزامنة مع السحابة بنجاح.' : 'رفض الخادم الطلب.')
+      };
+    } catch (_) {
+      return { ok: false, message: 'تعذر الاتصال بالسحابة، تأكد من الرابط أو الإنترنت.' };
+    }
+  }
+
+  function showStatus(text, isErr) {
+    const box = document.getElementById('nasserToolsMsg');
+    if (!box) return;
+    box.textContent = text;
+    box.style.color = isErr ? '#b91c1c' : '#15803d';
+  }
+
+  function bindCloudButtons() {
+    const editBtn = document.getElementById('nasserDoEdit');
+    const delBtn = document.getElementById('nasserDoDelete');
+
+    if (editBtn && !editBtn.dataset.cloudBound) {
+      editBtn.dataset.cloudBound = '1';
+      editBtn.addEventListener('click', async () => {
+        const oldCode = (document.getElementById('nasserTargetCode')?.value || '').trim();
+        const newCode = (document.getElementById('nasserNewCode')?.value || oldCode).trim();
+        if (!oldCode) return;
+
+        showStatus('جاري تحديث الكود على السحابة...', false);
+        const r = await syncRemote('update', { oldCode, code: newCode });
+        showStatus(r.message, !r.ok && !r.localOnly);
+      });
+    }
+
+    if (delBtn && !delBtn.dataset.cloudBound) {
+      delBtn.dataset.cloudBound = '1';
+      delBtn.addEventListener('click', async () => {
+        const code = (document.getElementById('nasserTargetCode')?.value || '').trim();
+        if (!code) return;
+
+        showStatus('جاري حذف الكود من السحابة...', false);
+        const r = await syncRemote('delete', { code });
+        showStatus(r.message, !r.ok && !r.localOnly);
+      });
+    }
+  }
+
+  window.NasserCloudCodes = { syncRemote };
+  document.addEventListener('DOMContentLoaded', bindCloudButtons);
+  setTimeout(bindCloudButtons, 800);
+})();
+</script>
+
 </body>
 </html>
