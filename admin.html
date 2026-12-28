@@ -347,5 +347,147 @@
 
     loadVersions();
   </script>
+<!-- لوحة إدارة الأكواد الموحدة (إضافة / تعديل / حذف) - إضافة بدون حذف -->
+<style>
+  #nasserCodesDock{position:fixed;bottom:14px;left:14px;z-index:99999;font-family:'Cairo',system-ui,sans-serif;direction:rtl}
+  #nasserCodesToggle{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fbbf24;border:1px solid #fbbf24;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  #nasserCodesPanel{display:none;position:fixed;bottom:68px;left:14px;right:14px;max-width:460px;max-height:78vh;overflow:auto;background:#ffffff;border:2px solid #0f172a;border-radius:16px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:99999;color:#0f172a}
+  #nasserCodesPanel.open{display:block}
+  .nc-tabs{display:flex;gap:6px;margin-bottom:10px}
+  .nc-tab{flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer}
+  .nc-tab.active{background:#0f172a;color:#fbbf24;border-color:#0f172a}
+  .nc-field{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:14px}
+  .nc-btn{width:100%;padding:10px;border:0;border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:8px}
+  .nc-add{background:#15803d;color:#fff}
+  .nc-edit{background:#1d4ed8;color:#fff}
+  .nc-del{background:#b91c1c;color:#fff}
+  .nc-msg{font-size:13px;font-weight:700;margin:6px 0;min-height:18px}
+  .nc-list{margin-top:8px;border-top:1px solid #e2e8f0;padding-top:8px;font-size:13px}
+  .nc-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #e2e8f0}
+  .nc-mini{padding:4px 8px;border-radius:8px;border:0;font-size:12px;font-weight:700;cursor:pointer;color:#fff}
+</style>
+
+<div id="nasserCodesDock" data-codes-manager>
+  <button id="nasserCodesToggle" type="button">⚙️ إدارة الأكواد</button>
+  <div id="nasserCodesPanel" data-codes-manager>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>لوحة الأكواد الموحدة - أ/ السيد ناصر أحمد</strong>
+      <button id="nasserCodesClose" type="button" style="border:0;background:#e2e8f0;border-radius:8px;padding:4px 10px;cursor:pointer">✕</button>
+    </div>
+
+    <div class="nc-tabs">
+      <button type="button" class="nc-tab active" data-nc-tab="add">إضافة</button>
+      <button type="button" class="nc-tab" data-nc-tab="edit">تعديل</button>
+      <button type="button" class="nc-tab" data-nc-tab="delete">حذف</button>
+    </div>
+
+    <input id="ncOldCode" class="nc-field" type="text" placeholder="الكود الحالي (للتعديل أو الحذف)" style="display:none">
+    <input id="ncCode" class="nc-field" type="text" placeholder="الكود (مثال: MATH-2026)">
+    <input id="ncGrade" class="nc-field" type="text" placeholder="الصف (اختياري: رابع / سادس)">
+    <input id="ncNote" class="nc-field" type="text" placeholder="ملاحظة (اختياري)">
+
+    <button id="ncAddBtn" type="button" class="nc-btn nc-add">إضافة الكود</button>
+    <button id="ncEditBtn" type="button" class="nc-btn nc-edit" style="display:none">حفظ التعديل</button>
+    <button id="ncDelBtn" type="button" class="nc-btn nc-del" style="display:none">تأكيد الحذف</button>
+
+    <div id="ncMsg" class="nc-msg"></div>
+    <div id="ncList" class="nc-list"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const gate = () => window.NasserUnifiedCodeGate?.codes;
+  const $ = (id) => document.getElementById(id);
+  const msg = (t, err) => {
+    const el = $('ncMsg');
+    el.textContent = t;
+    el.style.color = err ? '#b91c1c' : '#15803d';
+  };
+
+  function setTab(tab) {
+    document.querySelectorAll('.nc-tab').forEach(b => b.classList.toggle('active', b.dataset.ncTab === tab));
+    $('ncOldCode').style.display = tab === 'edit' ? '' : 'none';
+    $('ncGrade').style.display = tab === 'delete' ? 'none' : '';
+    $('ncNote').style.display = tab === 'delete' ? 'none' : '';
+    $('ncAddBtn').style.display = tab === 'add' ? '' : 'none';
+    $('ncEditBtn').style.display = tab === 'edit' ? '' : 'none';
+    $('ncDelBtn').style.display = tab === 'delete' ? '' : 'none';
+    msg('');
+  }
+
+  function render() {
+    const box = $('ncList');
+    const g = gate();
+    if (!g) {
+      box.textContent = 'تأكد من تحميل unified-code-gate.js أولاً.';
+      return;
+    }
+    const list = g.list();
+    if (!list.length) {
+      box.textContent = 'لا توجد أكواد مضافة بعد.';
+      return;
+    }
+    box.innerHTML = list.map(item => `
+      <div class="nc-row">
+        <div><strong>${item.code}</strong><div style="font-size:11px;color:#475569">${item.grade || ''} ${item.note ? '• ' + item.note : ''}</div></div>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="nc-mini" style="background:#1d4ed8" data-pick-edit="${item.code}">تعديل</button>
+          <button type="button" class="nc-mini" style="background:#b91c1c" data-pick-del="${item.code}">حذف</button>
+        </div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('[data-pick-edit]').forEach(btn => {
+      btn.onclick = () => {
+        const c = btn.dataset.pickEdit;
+        const found = g.list().find(x => x.code === c);
+        $('ncOldCode').value = c;
+        $('ncCode').value = c;
+        $('ncGrade').value = found?.grade || '';
+        $('ncNote').value = found?.note || '';
+        setTab('edit');
+      };
+    });
+    box.querySelectorAll('[data-pick-del]').forEach(btn => {
+      btn.onclick = () => {
+        const res = g.remove(btn.dataset.pickDel);
+        msg(res.message, !res.ok);
+        render();
+      };
+    });
+  }
+
+  $('nasserCodesToggle').onclick = () => { $('nasserCodesPanel').classList.toggle('open'); render(); };
+  $('nasserCodesClose').onclick = () => $('nasserCodesPanel').classList.remove('open');
+  document.querySelectorAll('.nc-tab').forEach(b => b.onclick = () => setTab(b.dataset.ncTab));
+
+  $('ncAddBtn').onclick = () => {
+    const g = gate(); if (!g) return;
+    const res = g.add({ code: $('ncCode').value, grade: $('ncGrade').value, note: $('ncNote').value });
+    msg(res.message, !res.ok);
+    if (res.ok) { $('ncCode').value = ''; $('ncGrade').value = ''; $('ncNote').value = ''; render(); }
+  };
+
+  $('ncEditBtn').onclick = () => {
+    const g = gate(); if (!g) return;
+    const oldC = $('ncOldCode').value || $('ncCode').value;
+    const res = g.update(oldC, { code: $('ncCode').value, grade: $('ncGrade').value, note: $('ncNote').value });
+    msg(res.message, !res.ok);
+    if (res.ok) { $('ncOldCode').value = $('ncCode').value; render(); }
+  };
+
+  $('ncDelBtn').onclick = () => {
+    const g = gate(); if (!g) return;
+    const res = g.remove($('ncCode').value);
+    msg(res.message, !res.ok);
+    if (res.ok) { $('ncCode').value = ''; render(); }
+  };
+
+  window.addEventListener('nasser:unified-codes-updated', render);
+  setTab('add');
+})();
+</script>
 </body>
 </html>
