@@ -245,7 +245,9 @@
   </div>
 
   <script>
-    const CODES_API_URL = "https://script.google.com/macros/s/AKfycbzwOH0kWe2hKrgrYkHdCWtM-qQxdNjxjJoQAVZyLUQ1VTFjaCGpDQI1K9mvgWSJc_DB/exec";
+    const CODES_API_URL = "https://script.google.com/macros/s/AKfycbyHSSq7PfAIE6Hj2rJzSZ-JpIRqHSkSB7OwldLUgQICf8gSr4RnyNslpiX7V-PN_qhM/exec";
+    window.CODES_API_URL = CODES_API_URL;
+    window.CLOUD_ENDPOINT = CODES_API_URL;
 
     const statusBox = document.getElementById("statusBox");
     const codesBody = document.getElementById("codesBody");
@@ -267,6 +269,12 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
     }
 
     function showStatus(msg, type = "info") {
@@ -325,7 +333,10 @@
         if (!data || data.ok === false) {
           throw new Error((data && data.error) || "تعذر قراءة الأكواد من الخادم.");
         }
-        allCodes = Array.isArray(data.items) ? data.items : (Array.isArray(data.rows) ? data.rows : []);
+        const list = Array.isArray(data.items) ? data.items
+          : (Array.isArray(data.rows) ? data.rows
+          : (Array.isArray(data.data) ? data.data : []));
+        allCodes = list.filter(item => normalizeCode(item.code));
         renderTable();
         if (showMsg) showStatus(`تمت المزامنة بنجاح (${allCodes.length} كود).`, "ok");
       } catch (err) {
@@ -347,7 +358,8 @@
       codesBody.innerHTML = allCodes.map(item => {
         const code = normalizeCode(item.code);
         const isSingle = String(item.code_type || "").toLowerCase() === "single";
-        const isActive = String(item.status || "").toLowerCase() === "active";
+        const statusLower = String(item.status || "").toLowerCase();
+        const isActive = statusLower === "active" || statusLower === "unused" || statusLower === "open";
         const noteText = item.note || item.student || "";
 
         return `
@@ -359,11 +371,11 @@
             <td>${escapeHtml(noteText || "-")}</td>
             <td>
               <div class="actions">
-                <button class="btn btn-ghost btn-sm" type="button" onclick="startEdit('${escapeHtml(code)}')">تعديل</button>
-                <button class="btn ${isActive ? "btn-warn" : "btn-ok"} btn-sm" type="button" onclick="toggleStatus('${escapeHtml(code)}', '${isActive ? "locked" : "active"}')">
+                <button class="btn btn-ghost btn-sm" type="button" onclick="startEdit('${escapeJs(code)}')">تعديل</button>
+                <button class="btn ${isActive ? "btn-warn" : "btn-ok"} btn-sm" type="button" onclick="toggleStatus('${escapeJs(code)}', '${isActive ? "locked" : "active"}')">
                   ${isActive ? "قفل" : "فتح"}
                 </button>
-                <button class="btn btn-danger btn-sm" type="button" onclick="deleteCode('${escapeHtml(code)}')">حذف</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="deleteCode('${escapeJs(code)}')">حذف</button>
               </div>
             </td>
           </tr>
@@ -379,7 +391,8 @@
       document.getElementById("codeInput").disabled = true;
       document.getElementById("gradeSelect").value = item.grade || "الصف السادس الابتدائي";
       document.getElementById("typeSelect").value = item.code_type === "single" ? "single" : "shared";
-      document.getElementById("statusSelect").value = item.status === "locked" ? "locked" : "active";
+      const statusLower = String(item.status || "").toLowerCase();
+      document.getElementById("statusSelect").value = (statusLower === "locked" || statusLower === "disabled" || statusLower === "used") ? "locked" : "active";
       document.getElementById("noteInput").value = item.note || item.student || "";
       saveBtn.textContent = "💾 تحديث الكود";
       cancelEditBtn.style.display = "inline-flex";
@@ -388,19 +401,20 @@
 
     async function saveCode() {
       const code = normalizeCode(editingCodeOriginal || document.getElementById("codeInput").value);
-      if (!code || code.length < 3) {
-        showStatus("أدخل كوداً صحيحاً (3 أحرف أو أرقام على الأقل).", "err");
+      if (!code || code.length < 1) {
+        showStatus("أدخل كوداً صحيحاً.", "err");
         return;
       }
 
+      const noteVal = document.getElementById("noteInput").value.trim();
       const payload = {
         action: editingCodeOriginal ? "updateCode" : "saveCode",
         code: code,
         grade: document.getElementById("gradeSelect").value,
         code_type: document.getElementById("typeSelect").value,
         status: document.getElementById("statusSelect").value,
-        note: document.getElementById("noteInput").value.trim(),
-        student: document.getElementById("noteInput").value.trim()
+        note: noteVal,
+        student: noteVal
       };
 
       saveBtn.disabled = true;
@@ -458,87 +472,6 @@
     }
 
     loadCodes(false);
-  </script> 
-  <!-- ربط تعديل وحذف الأكواد بالسحابة + المحلي (إضافة بدون حذف) -->
-<script>
-(() => {
-  'use strict';
-
-  // ضع رابط Google Apps Script Web App أو Supabase Function هنا:
-  const CLOUD_ENDPOINT = ''; // مثال: https://script.google.com/macros/s/XXXX/exec
-
-  const getEndpoint = () => {
-    return CLOUD_ENDPOINT
-      || window.CLOUD_ENDPOINT
-      || window.CODES_API_URL
-      || '';
-  };
-
-  async function syncRemote(action, payload) {
-    const url = getEndpoint();
-    if (!url) {
-      return { ok: false, localOnly: true, message: 'تم التنفيذ محلياً فقط — ضع رابط السحابة في CLOUD_ENDPOINT للربط الفعلي.' };
-    }
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, ...payload })
-      });
-      if (!res.ok) throw new Error('HTTP_' + res.status);
-      const data = await res.json().catch(() => ({}));
-      const ok = data.ok !== false && data.success !== false;
-      return {
-        ok,
-        message: data.message || (ok ? 'تمت المزامنة مع السحابة بنجاح.' : 'رفض الخادم الطلب.')
-      };
-    } catch (_) {
-      return { ok: false, message: 'تعذر الاتصال بالسحابة، تأكد من الرابط أو الإنترنت.' };
-    }
-  }
-
-  function showStatus(text, isErr) {
-    const box = document.getElementById('nasserToolsMsg');
-    if (!box) return;
-    box.textContent = text;
-    box.style.color = isErr ? '#b91c1c' : '#15803d';
-  }
-
-  function bindCloudButtons() {
-    const editBtn = document.getElementById('nasserDoEdit');
-    const delBtn = document.getElementById('nasserDoDelete');
-
-    if (editBtn && !editBtn.dataset.cloudBound) {
-      editBtn.dataset.cloudBound = '1';
-      editBtn.addEventListener('click', async () => {
-        const oldCode = (document.getElementById('nasserTargetCode')?.value || '').trim();
-        const newCode = (document.getElementById('nasserNewCode')?.value || oldCode).trim();
-        if (!oldCode) return;
-
-        showStatus('جاري تحديث الكود على السحابة...', false);
-        const r = await syncRemote('update', { oldCode, code: newCode });
-        showStatus(r.message, !r.ok && !r.localOnly);
-      });
-    }
-
-    if (delBtn && !delBtn.dataset.cloudBound) {
-      delBtn.dataset.cloudBound = '1';
-      delBtn.addEventListener('click', async () => {
-        const code = (document.getElementById('nasserTargetCode')?.value || '').trim();
-        if (!code) return;
-
-        showStatus('جاري حذف الكود من السحابة...', false);
-        const r = await syncRemote('delete', { code });
-        showStatus(r.message, !r.ok && !r.localOnly);
-      });
-    }
-  }
-
-  window.NasserCloudCodes = { syncRemote };
-  document.addEventListener('DOMContentLoaded', bindCloudButtons);
-  setTimeout(bindCloudButtons, 800);
-})();
-</script>
-
+  </script>
 </body>
 </html>
