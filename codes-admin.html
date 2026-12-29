@@ -330,13 +330,18 @@
         const res = await fetch(url, { cache: "no-store" });
         const text = await res.text();
         const data = JSON.parse(text);
-        if (!data || data.ok === false) {
-          throw new Error((data && data.error) || "تعذر قراءة الأكواد من الخادم.");
+
+        if (data && (data.ok === false || data.success === false) && !Array.isArray(data)) {
+          throw new Error(data.error || data.message || "تعذر قراءة الأكواد من الخادم.");
         }
-        const list = Array.isArray(data.items) ? data.items
-          : (Array.isArray(data.rows) ? data.rows
-          : (Array.isArray(data.data) ? data.data : []));
-        allCodes = list.filter(item => normalizeCode(item.code));
+
+        const list = Array.isArray(data) ? data
+          : (Array.isArray(data?.items) ? data.items
+          : (Array.isArray(data?.rows) ? data.rows
+          : (Array.isArray(data?.data) ? data.data
+          : (Array.isArray(data?.codes) ? data.codes : []))));
+
+        allCodes = list.filter(item => normalizeCode(item?.code || item?.Code));
         renderTable();
         if (showMsg) showStatus(`تمت المزامنة بنجاح (${allCodes.length} كود).`, "ok");
       } catch (err) {
@@ -356,7 +361,7 @@
       }
 
       codesBody.innerHTML = allCodes.map(item => {
-        const code = normalizeCode(item.code);
+        const code = normalizeCode(item.code ?? item.Code);
         const isSingle = String(item.code_type || "").toLowerCase() === "single";
         const statusLower = String(item.status || "").toLowerCase();
         const isActive = statusLower === "active" || statusLower === "unused" || statusLower === "open";
@@ -384,9 +389,9 @@
     }
 
     function startEdit(code) {
-      const item = allCodes.find(x => normalizeCode(x.code) === normalizeCode(code));
+      const item = allCodes.find(x => normalizeCode(x.code ?? x.Code) === normalizeCode(code));
       if (!item) return;
-      editingCodeOriginal = normalizeCode(item.code);
+      editingCodeOriginal = normalizeCode(item.code ?? item.Code);
       document.getElementById("codeInput").value = editingCodeOriginal;
       document.getElementById("codeInput").disabled = true;
       document.getElementById("gradeSelect").value = item.grade || "الصف السادس الابتدائي";
